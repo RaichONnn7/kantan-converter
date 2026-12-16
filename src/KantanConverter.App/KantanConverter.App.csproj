@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WPF UI (MVVM). Screens are built in stage 2. TargetFramework comes from Directory.Build.props. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KantanConverter.Core\KantanConverter.Core.csproj" />
+  </ItemGroup>
+
+</Project>

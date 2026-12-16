@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KantanConverter.App/KantanConverter.App.csproj" />
+    <Project Path="src/KantanConverter.Core/KantanConverter.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KantanConverter.Tests/KantanConverter.Tests.csproj" />
+  </Folder>
+</Solution>

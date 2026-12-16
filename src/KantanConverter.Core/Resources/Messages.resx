@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Converter_ImageTo" xml:space="preserve">
+    <value>{0} に変換</value>
+    <comment>{0} = format label, e.g. PNG</comment>
+  </data>
+  <data name="Error_InputNotFound" xml:space="preserve">
+    <value>ファイルが見つかりません: {0}</value>
+  </data>
+  <data name="Error_ImageRead" xml:space="preserve">
+    <value>画像を読み込めませんでした。ファイルが壊れているか、対応していない形式です: {0}</value>
+  </data>
+  <data name="Error_ImageWrite" xml:space="preserve">
+    <value>画像を {1} に変換できませんでした: {0}</value>
+  </data>
+  <data name="Error_UnsupportedInput" xml:space="preserve">
+    <value>この変換では使えないファイルです: {0}</value>
+  </data>
+  <data name="Error_Write" xml:space="preserve">
+    <value>ファイルを保存できませんでした: {0}（{1}）</value>
+  </data>
+  <data name="Error_Access" xml:space="preserve">
+    <value>このフォルダに保存する権限がありません: {0}</value>
+  </data>
+  <data name="Error_NameConflict" xml:space="preserve">
+    <value>保存中に同じ名前のファイルが作られたため、保存できませんでした: {0}</value>
+  </data>
+  <data name="Warning_AnimatedFirstFrame" xml:space="preserve">
+    <value>アニメーション GIF のため、最初のコマだけを変換しました: {0}</value>
+  </data>
+</root>
