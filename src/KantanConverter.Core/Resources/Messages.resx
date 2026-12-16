@@ -16,6 +16,33 @@
     <value>{0} に変換</value>
     <comment>{0} = format label, e.g. PNG</comment>
   </data>
+  <data name="Converter_ImagesToPdf" xml:space="preserve">
+    <value>画像を1つの PDF にまとめる</value>
+  </data>
+  <data name="Converter_ImageToPdf" xml:space="preserve">
+    <value>PDF に変換</value>
+  </data>
+  <data name="Converter_PdfEdit" xml:space="preserve">
+    <value>PDF の結合・ページ編集</value>
+  </data>
+  <data name="Converter_AllToPdf" xml:space="preserve">
+    <value>すべてを1つの PDF にまとめる</value>
+  </data>
+  <data name="Error_PdfRead" xml:space="preserve">
+    <value>PDF を読み込めませんでした。ファイルが壊れている可能性があります: {0}</value>
+  </data>
+  <data name="Error_PdfPassword" xml:space="preserve">
+    <value>パスワードで保護された PDF は扱えません: {0}</value>
+  </data>
+  <data name="Error_PdfWrite" xml:space="preserve">
+    <value>PDF を作成できませんでした（{0}）</value>
+  </data>
+  <data name="Error_NoPages" xml:space="preserve">
+    <value>ページが1つもありません。</value>
+  </data>
+  <data name="Error_Thumbnail" xml:space="preserve">
+    <value>プレビューを作れませんでした: {0}</value>
+  </data>
   <data name="Error_InputNotFound" xml:space="preserve">
     <value>ファイルが見つかりません: {0}</value>
   </data>

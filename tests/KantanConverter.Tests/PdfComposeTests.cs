@@ -1,0 +1,228 @@
+using ImageMagick;
+using KantanConverter.Core.Conversion;
+using KantanConverter.Core.Converters.Pdf;
+using KantanConverter.Core.Formats;
+using KantanConverter.Core.Output;
+using KantanConverter.Core.Pages;
+
+namespace KantanConverter.Tests;
+
+public class PdfComposeTests
+{
+    static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    static IConverter Converter(string id) => ConverterRegistry.CreateDefault().All.Single(c => c.Id == id);
+
+    static async Task<string> Run(string converterId, IReadOnlyList<InputFile> inputs, PdfBuildOptions? options = null)
+    {
+        var result = await Converter(converterId).ConvertAsync(
+            new ConversionRequest(inputs, null, options ?? new PdfBuildOptions(), new OutputPathResolver()), null, Ct);
+        return Assert.Single(result.OutputPaths);
+    }
+
+    [Fact]
+    public async Task Images_become_pages_at_their_original_size()
+    {
+        using var dir = new TempDir();
+        var a = await Samples.InputAsync(Samples.CreateImage(dir, "a.png", MagickFormat.Png));
+        var b = await Samples.InputAsync(Samples.CreateImage(dir, "b.bmp", MagickFormat.Bmp));
+
+        var output = await Run("images-to-pdf", [a, b]);
+
+        Assert.Equal(dir.File("a.pdf"), output);
+        var pages = PdfSamples.Read(output);
+        Assert.Equal(2, pages.Count);
+        // 64×48 px without resolution info → 96 dpi → 48×36 pt
+        Assert.All(pages, p => { Assert.Equal(48, p.Width, 0); Assert.Equal(36, p.Height, 0); });
+    }
+
+    [Fact]
+    public async Task A4_fits_the_image_and_follows_its_orientation()
+    {
+        using var dir = new TempDir();
+        var wide = await Samples.InputAsync(Samples.CreateImage(dir, "wide.png", MagickFormat.Png));
+
+        var output = await Run("images-to-pdf", [wide], new PdfBuildOptions { PageSize = PdfPageSize.A4 });
+
+        var page = Assert.Single(PdfSamples.Read(output));
+        Assert.Equal(841.9, page.Width, 0);
+        Assert.Equal(595.3, page.Height, 0);
+    }
+
+    [Fact]
+    public async Task Jpeg_is_embedded_without_recompression()
+    {
+        using var dir = new TempDir();
+        var jpg = await Samples.InputAsync(Samples.CreateImage(dir, "photo.jpg", MagickFormat.Jpeg));
+        var png = await Samples.InputAsync(Samples.CreateImage(dir, "art.png", MagickFormat.Png));
+
+        var pages = PdfSamples.Read(await Run("images-to-pdf", [jpg, png]));
+
+        Assert.Equal(["/DCTDecode"], pages[0].ImageFilters);
+        Assert.DoesNotContain("/DCTDecode", pages[1].ImageFilters);
+    }
+
+    [Fact]
+    public async Task Exif_rotation_of_a_jpeg_goes_to_the_page_rotation()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("rotated.jpg");
+        using (var image = new MagickImage(MagickColors.Red, 60, 20))
+        {
+            var exif = new ExifProfile();
+            exif.SetValue(ExifTag.Orientation, (ushort)6);
+            image.SetProfile(exif);
+            image.Orientation = Orientation.RightTop;
+            image.Write(path, MagickFormat.Jpeg);
+        }
+
+        var page = Assert.Single(PdfSamples.Read(await Run("images-to-pdf", [await Samples.InputAsync(path)])));
+
+        Assert.Equal(90, page.Rotate);
+        Assert.Equal(["/DCTDecode"], page.ImageFilters); // still passed through
+    }
+
+    [Fact]
+    public async Task Pages_follow_the_edited_order_and_rotation()
+    {
+        using var dir = new TempDir();
+        var first = await Samples.InputAsync(PdfSamples.Create(dir, "one.pdf", pages: 3, firstWidth: 101));
+        var second = await Samples.InputAsync(PdfSamples.Create(dir, "two.pdf", pages: 2, firstWidth: 201));
+        var list = new PageList();
+        list.Reset(await PageFactory.CreateAsync([first, second], Ct));
+        var items = list.Items;
+        list.MoveTo([items[4].Id], 0);        // two.pdf p2 first
+        list.Remove([items[1].Id]);          // drop one.pdf p2
+        list.Rotate([items[0].Id], 90);       // rotate one.pdf p1
+
+        var output = await Run("pdf-edit", [first, second],
+            new PdfBuildOptions { Pages = list.Items, FileName = "まとめ" });
+
+        Assert.Equal(dir.File("まとめ.pdf"), output);
+        var pages = PdfSamples.Read(output);
+        Assert.Equal([202, 101, 103, 201], pages.Select(p => p.Width));
+        Assert.Equal([0, 90, 0, 0], pages.Select(p => p.Rotate));
+    }
+
+    [Fact]
+    public async Task Mixed_images_and_pdf_pages()
+    {
+        using var dir = new TempDir();
+        var image = await Samples.InputAsync(Samples.CreateImage(dir, "a.png", MagickFormat.Png));
+        var pdf = await Samples.InputAsync(PdfSamples.Create(dir, "b.pdf", pages: 2, firstWidth: 300));
+
+        var pages = PdfSamples.Read(await Run("all-to-pdf", [image, pdf]));
+
+        Assert.Equal([48, 300, 301], pages.Select(p => p.Width));
+    }
+
+    [Fact]
+    public async Task Individual_image_to_pdf_makes_one_file_per_image()
+    {
+        using var dir = new TempDir();
+        var image = await Samples.InputAsync(Samples.CreateImage(dir, "a.webp", MagickFormat.WebP));
+
+        var output = await Run("image-to-pdf", [image]);
+
+        Assert.Equal(dir.File("a.pdf"), output);
+        Assert.Single(PdfSamples.Read(output));
+    }
+
+    [Fact]
+    public async Task Sources_are_not_modified()
+    {
+        using var dir = new TempDir();
+        var pdf = await Samples.InputAsync(PdfSamples.Create(dir, "a.pdf", pages: 2, firstWidth: 100));
+        var before = Samples.Hash(pdf.Path);
+
+        var output = await Run("pdf-edit", [pdf]);
+
+        Assert.Equal(dir.File("a (1).pdf"), output); // never the source name
+        Assert.Equal(before, Samples.Hash(pdf.Path));
+    }
+
+    [Fact]
+    public async Task Password_protected_pdf_gives_a_clear_error()
+    {
+        using var dir = new TempDir();
+        var pdf = await Samples.InputAsync(PdfSamples.Create(dir, "secret.pdf", pages: 1, firstWidth: 100, userPassword: "pw"));
+
+        var e = await Assert.ThrowsAsync<ConversionException>(() => Run("pdf-edit", [pdf]));
+
+        Assert.Contains("パスワード", e.Message);
+        Assert.Contains("secret.pdf", e.Message);
+    }
+
+    [Fact]
+    public async Task Broken_pdf_gives_a_clear_error_and_no_output()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("broken.pdf");
+        File.WriteAllText(path, "%PDF-1.4 this is not really a pdf");
+
+        var e = await Assert.ThrowsAsync<ConversionException>(
+            () => Run("pdf-edit", [new InputFile(path, new DetectedFormat(FileKind.Pdf, FormatIds.Pdf))]));
+
+        Assert.Contains("broken.pdf", e.Message);
+        Assert.Equal(["broken.pdf"], Directory.GetFiles(dir.Path).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    public async Task Empty_page_list_is_rejected()
+    {
+        using var dir = new TempDir();
+        var image = await Samples.InputAsync(Samples.CreateImage(dir, "a.png", MagickFormat.Png));
+
+        var e = await Assert.ThrowsAsync<ConversionException>(() => Run("images-to-pdf", [image], new PdfBuildOptions { Pages = [] }));
+
+        Assert.Contains("ページ", e.Message);
+    }
+
+    [Theory]
+    [InlineData("まとめ", "まとめ")]
+    [InlineData("a/b:c?.pdf", "abc")]
+    [InlineData("  report.PDF ", "report")]
+    [InlineData("  ", null)]
+    [InlineData("...", null)]
+    public void Sanitizes_file_names(string input, string? expected)
+    {
+        Assert.Equal(expected, PdfComposeConverter.SanitizeFileName(input));
+    }
+}
+
+public class ThumbnailServiceTests
+{
+    static CancellationToken Ct => TestContext.Current.CancellationToken;
+    static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47];
+
+    [Fact]
+    public async Task Renders_pdf_pages_and_images_as_png()
+    {
+        using var dir = new TempDir();
+        var pdf = PdfSamples.Create(dir, "a.pdf", pages: 2, firstWidth: 200);
+        var jpg = Samples.CreateImage(dir, "b.jpg", MagickFormat.Jpeg);
+        using var service = new ThumbnailService();
+
+        var page = await service.GetAsync(new PdfPageSource(pdf, 1), 120, Ct);
+        var image = await service.GetAsync(new ImagePageSource(jpg, FormatIds.Jpeg), 120, Ct);
+
+        Assert.Equal(PngSignature, page[..4]);
+        Assert.Equal(PngSignature, image[..4]);
+        using var rendered = new MagickImage(page);
+        Assert.Equal(120u, rendered.Width);
+    }
+
+    [Fact]
+    public async Task Results_are_cached()
+    {
+        using var dir = new TempDir();
+        var png = Samples.CreateImage(dir, "a.png", MagickFormat.Png);
+        using var service = new ThumbnailService();
+        var source = new ImagePageSource(png, FormatIds.Png);
+
+        var first = await service.GetAsync(source, 100, Ct);
+        var second = await service.GetAsync(source, 100, Ct);
+
+        Assert.Same(first, second);
+    }
+}

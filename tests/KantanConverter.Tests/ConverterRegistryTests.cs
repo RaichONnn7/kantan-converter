@@ -16,7 +16,26 @@ public class ConverterRegistryTests
 
         var ids = Ids(registry.GetFor(new DetectedFormat(FileKind.Image, FormatIds.Png)));
 
-        Assert.Equal(["image-to-bmp", "image-to-jpeg", "image-to-webp"], ids);
+        Assert.Equal(["image-to-bmp", "image-to-jpeg", "image-to-pdf", "image-to-webp", "images-to-pdf"], ids);
+    }
+
+    [Fact]
+    public void Pdf_is_offered_the_page_editor()
+    {
+        var registry = ConverterRegistry.CreateDefault();
+
+        var ids = Ids(registry.GetFor(new DetectedFormat(FileKind.Pdf, FormatIds.Pdf)));
+
+        Assert.Equal(["pdf-edit"], ids);
+    }
+
+    [Fact]
+    public void Images_and_pdf_together_offer_one_combined_pdf()
+    {
+        var set = ConverterRegistry.CreateDefault().GetCandidates(
+            [F("a.png", FileKind.Image, FormatIds.Png), F("b.pdf", FileKind.Pdf, FormatIds.Pdf)]);
+
+        Assert.Equal("all-to-pdf", Assert.Single(set.CrossKind).Converter.Id);
     }
 
     [Fact]
@@ -26,7 +45,7 @@ public class ConverterRegistryTests
 
         var ids = Ids(registry.GetFor(new DetectedFormat(FileKind.Image, FormatIds.Heic)));
 
-        Assert.Equal(["image-to-jpeg", "image-to-png"], ids);
+        Assert.Equal(["image-to-jpeg", "image-to-pdf", "image-to-png", "images-to-pdf"], ids);
     }
 
     [Fact]

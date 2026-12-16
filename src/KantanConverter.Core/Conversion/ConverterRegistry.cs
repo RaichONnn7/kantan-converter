@@ -1,4 +1,5 @@
 using KantanConverter.Core.Converters.Image;
+using KantanConverter.Core.Converters.Pdf;
 using KantanConverter.Core.Formats;
 
 namespace KantanConverter.Core.Conversion;
@@ -36,12 +37,13 @@ public sealed class ConverterRegistry
     {
         var registry = new ConverterRegistry();
         foreach (var converter in ImageConverter.CreateAll()) registry.Register(converter);
+        foreach (var converter in PdfComposeConverter.CreateAll()) registry.Register(converter);
         return registry;
     }
 
-    /// <summary>Converters that accept a single file of this format.</summary>
+    /// <summary>Converters for files of this format alone (cross-kind converters only appear in <see cref="GetCandidates"/>).</summary>
     public IReadOnlyList<IConverter> GetFor(DetectedFormat format) =>
-        _converters.Where(c => c.CanAccept(format)).ToList();
+        _converters.Where(c => c.InputKinds.Count == 1 && c.CanAccept(format)).ToList();
 
     /// <summary>Groups the dropped files by kind and lists the conversions offered for each group.</summary>
     public CandidateSet GetCandidates(IEnumerable<InputFile> files)

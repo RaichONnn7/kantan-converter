@@ -12,12 +12,13 @@ public static class SafeFileWriter
     /// <summary>
     /// Reserves an output name, lets <paramref name="write"/> fill a temp path, then moves it to the reserved name.
     /// </summary>
+    /// <param name="baseName">Output name without extension; null uses the source's name.</param>
     /// <returns>The final output path.</returns>
     public static async Task<string> WriteAsync(
         OutputPathResolver resolver, string sourcePath, string extension, string? outputDirectory,
-        Func<string, CancellationToken, Task> write, CancellationToken cancellationToken)
+        Func<string, CancellationToken, Task> write, CancellationToken cancellationToken, string? baseName = null)
     {
-        var finalPath = resolver.Reserve(sourcePath, extension, outputDirectory);
+        var finalPath = resolver.Reserve(sourcePath, extension, outputDirectory, baseName);
         var tempPath = Path.Combine(Path.GetDirectoryName(finalPath)!, $".kantan-{Guid.NewGuid():N}.tmp");
         try
         {

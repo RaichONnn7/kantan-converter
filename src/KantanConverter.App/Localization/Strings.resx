@@ -70,6 +70,27 @@
   <data name="OpenOutput" xml:space="preserve"><value>保存先を開く</value></data>
   <data name="Again" xml:space="preserve"><value>別のファイルを変換する</value></data>
 
+  <data name="Editor_Hint" xml:space="preserve"><value>ドラッグで並べ替え、ダブルクリックで大きく表示できます。Ctrl や Shift を押しながらクリックすると複数選べます。</value></data>
+  <data name="Editor_PageCount" xml:space="preserve"><value>{0} ページ</value></data>
+  <data name="Editor_PageLabel" xml:space="preserve"><value>{0}（{1} ページ目）</value></data>
+  <data name="Editor_RotateLeft" xml:space="preserve"><value>左に回転</value></data>
+  <data name="Editor_RotateRight" xml:space="preserve"><value>右に回転</value></data>
+  <data name="Editor_Delete" xml:space="preserve"><value>削除</value></data>
+  <data name="Editor_MoveEarlier" xml:space="preserve"><value>前へ</value></data>
+  <data name="Editor_MoveLater" xml:space="preserve"><value>後ろへ</value></data>
+  <data name="Editor_Undo" xml:space="preserve"><value>元に戻す</value></data>
+  <data name="Editor_Redo" xml:space="preserve"><value>やり直す</value></data>
+  <data name="Editor_AddFiles" xml:space="preserve"><value>ファイルを追加</value></data>
+  <data name="Editor_PageSize" xml:space="preserve"><value>画像のページの大きさ</value></data>
+  <data name="Editor_SizeOriginal" xml:space="preserve"><value>画像の大きさのまま</value></data>
+  <data name="Editor_SizeA4" xml:space="preserve"><value>A4 に合わせる</value></data>
+  <data name="Editor_SizeNote" xml:space="preserve"><value>PDF のページは元の大きさのままです</value></data>
+  <data name="Editor_FileName" xml:space="preserve"><value>ファイル名</value></data>
+  <data name="Editor_Create" xml:space="preserve"><value>PDF を作成</value></data>
+  <data name="Editor_Back" xml:space="preserve"><value>戻る</value></data>
+  <data name="Editor_Loading" xml:space="preserve"><value>ページを読み込んでいます…</value></data>
+  <data name="Editor_Skipped" xml:space="preserve"><value>この変換に使えないファイル {0} 個は追加しませんでした。</value></data>
+  <data name="Editor_CannotShow" xml:space="preserve"><value>表示できません</value></data>
   <data name="Error_Title" xml:space="preserve"><value>エラー</value></data>
   <data name="Error_Unexpected" xml:space="preserve"><value>予期しないエラーが発生しました。&#xA;{0}</value></data>
   <data name="Error_Collect" xml:space="preserve"><value>ファイルを読み込めませんでした。&#xA;{0}</value></data>

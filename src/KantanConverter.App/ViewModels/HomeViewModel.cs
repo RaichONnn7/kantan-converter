@@ -8,6 +8,8 @@ using KantanConverter.Core.Conversion;
 using KantanConverter.Core.Formats;
 using KantanConverter.Core.Inputs;
 using KantanConverter.Core.Jobs;
+using KantanConverter.Core.Converters.Pdf;
+using KantanConverter.Core.Pages;
 using Microsoft.Win32;
 
 namespace KantanConverter.App.ViewModels;
@@ -17,14 +19,16 @@ public enum HomeState
     Empty,
     Detecting,
     Candidates,
+    Editing,
     Running,
     Done,
 }
 
-/// <summary>Home screen: drop → candidates → batch run → progress / result.</summary>
+/// <summary>Home screen: drop → candidates → (page editor) → batch run → progress / result.</summary>
 public sealed partial class HomeViewModel : ObservableObject
 {
     readonly ConverterRegistry _registry;
+    readonly ThumbnailService _thumbnails = new();
     readonly List<string> _droppedPaths = [];
     CancellationTokenSource? _collectCts;
     CancellationTokenSource? _runCts;
@@ -67,6 +71,9 @@ public sealed partial class HomeViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(RunConversionCommand))]
     public partial string? OutputFolder { get; private set; }
 
+    // --- page editor ---
+    [ObservableProperty] public partial PageEditorViewModel? Editor { get; private set; }
+
     // --- running / done ---
     public ObservableCollection<JobItemViewModel> Jobs { get; } = [];
     [ObservableProperty] public partial double OverallProgress { get; private set; }
@@ -83,6 +90,11 @@ public sealed partial class HomeViewModel : ObservableObject
     public async Task AddPathsAsync(IEnumerable<string> paths)
     {
         if (!CanAcceptDrop) return;
+        if (State == HomeState.Editing && Editor is not null)
+        {
+            await Editor.AddPathsAsync(paths);
+            return;
+        }
         if (State == HomeState.Done) ClearAll();
         foreach (var p in paths)
             if (!_droppedPaths.Contains(p, StringComparer.OrdinalIgnoreCase)) _droppedPaths.Add(p);
@@ -164,12 +176,44 @@ public sealed partial class HomeViewModel : ObservableObject
 
     bool CanRunConversion() => SelectedCard is not null && (UseSourceFolder || !string.IsNullOrEmpty(OutputFolder));
 
+    string? ChosenOutputFolder => UseSourceFolder ? null : OutputFolder;
+
     [RelayCommand(CanExecute = nameof(CanRunConversion))]
     async Task RunConversionAsync()
     {
-        var card = SelectedCard!;
-        var jobs = JobPlanner.Plan(card.Candidate, UseSourceFolder ? null : OutputFolder);
+        var candidate = SelectedCard!.Candidate;
+        if (candidate.Converter is IPageListConverter)
+        {
+            await OpenEditorAsync(candidate);
+            return;
+        }
+        await RunJobsAsync(JobPlanner.Plan(candidate, ChosenOutputFolder));
+    }
 
+    async Task OpenEditorAsync(Candidate candidate)
+    {
+        Editor = new PageEditorViewModel(candidate.Converter, _thumbnails, CreateFromEditorAsync, CloseEditor);
+        State = HomeState.Editing;
+        await Editor.LoadAsync(candidate.ApplicableFiles);
+    }
+
+    Task CreateFromEditorAsync(IConverter converter, IReadOnlyList<InputFile> inputs, PdfBuildOptions options)
+    {
+        CloseEditor(keepState: true);
+        return RunJobsAsync([new ConversionJob(converter, inputs, options, ChosenOutputFolder)]);
+    }
+
+    void CloseEditor() => CloseEditor(keepState: false);
+
+    void CloseEditor(bool keepState)
+    {
+        Editor?.ReleaseThumbnails();
+        Editor = null;
+        if (!keepState) State = HomeState.Candidates;
+    }
+
+    async Task RunJobsAsync(IReadOnlyList<ConversionJob> jobs)
+    {
         Jobs.Clear();
         Failures.Clear();
         HasFailures = false;
@@ -228,6 +272,7 @@ public sealed partial class HomeViewModel : ObservableObject
     void ClearAll()
     {
         _collectCts?.Cancel();
+        CloseEditor(keepState: true);
         _droppedPaths.Clear();
         Groups.Clear();
         CrossKindCards.Clear();
