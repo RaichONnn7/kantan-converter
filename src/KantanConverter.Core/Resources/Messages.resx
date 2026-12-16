@@ -70,4 +70,40 @@
   <data name="Warning_AnimatedFirstFrame" xml:space="preserve">
     <value>アニメーション GIF のため、最初のコマだけを変換しました: {0}</value>
   </data>
+  <data name="Converter_VideoToAudio" xml:space="preserve">
+    <value>音声を {0} で取り出す</value>
+  </data>
+  <data name="Converter_VideoToGif" xml:space="preserve">
+    <value>GIF アニメにする</value>
+  </data>
+  <data name="Converter_GifToMp4" xml:space="preserve">
+    <value>MP4 動画にする</value>
+  </data>
+  <data name="FFmpeg_Missing" xml:space="preserve">
+    <value>ffmpeg.exe が見つかりません。アプリのフォルダの tools\ffmpeg に、LGPL 版の ffmpeg.exe を置いてください。</value>
+  </data>
+  <data name="FFmpeg_NotLgpl" xml:space="preserve">
+    <value>置かれている ffmpeg.exe は GPL 版のため使えません。LGPL 版に置き換えてください。</value>
+  </data>
+  <data name="FFmpeg_Broken" xml:space="preserve">
+    <value>ffmpeg.exe を起動できませんでした。ファイルが壊れていないか確認してください。</value>
+  </data>
+  <data name="FFmpeg_NoEncoder" xml:space="preserve">
+    <value>置かれている ffmpeg.exe には {0} が入っていないため、この変換は使えません。</value>
+  </data>
+  <data name="Error_MediaRead" xml:space="preserve">
+    <value>{0} を読み込めませんでした。壊れているか、対応していない形式です。</value>
+  </data>
+  <data name="Error_NoAudio" xml:space="preserve">
+    <value>{0} には音声が入っていません。</value>
+  </data>
+  <data name="Error_NoVideo" xml:space="preserve">
+    <value>{0} には映像が入っていません。</value>
+  </data>
+  <data name="Error_FFmpegFailed" xml:space="preserve">
+    <value>{0} の変換に失敗しました。（ffmpeg: {1}）</value>
+  </data>
+  <data name="Warning_M4aReencoded" xml:space="preserve">
+    <value>{0} の音声は AAC ではない（{1}）ため、AAC に変換しました。音質がわずかに変わります。</value>
+  </data>
 </root>

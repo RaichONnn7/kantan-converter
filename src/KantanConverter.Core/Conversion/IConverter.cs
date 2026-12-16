@@ -41,6 +41,12 @@ public interface IConverter
 
     ConverterResource Resource { get; }
 
+    /// <summary>
+    /// Why this converter cannot run on this PC right now (e.g. ffmpeg.exe is missing), or null when it can.
+    /// The UI still shows the card, disabled, with this text.
+    /// </summary>
+    string? UnavailableReason => null;
+
     /// <summary>True if this converter can take a file of this format.</summary>
     bool CanAccept(DetectedFormat format);
 

@@ -24,6 +24,7 @@ public sealed partial class CandidateCardViewModel : ObservableObject
         ModeText = Strings.Get(IsCombine ? "Mode_Combine" : "Mode_Individual");
         Description = Strings.Format(IsCombine ? "Desc_Combine" : "Desc_Individual", candidate.ApplicableFiles.Count, outLabel);
         SkipText = BuildSkipText(candidate, groupFiles, outLabel);
+        UnavailableReason = converter.UnavailableReason ?? "";
     }
 
     public Candidate Candidate { get; }
@@ -34,6 +35,11 @@ public sealed partial class CandidateCardViewModel : ObservableObject
 
     /// <summary>Why some files are left out, or empty.</summary>
     public string SkipText { get; }
+
+    /// <summary>Why this card can't be picked on this PC (e.g. ffmpeg.exe missing), or empty.</summary>
+    public string UnavailableReason { get; }
+
+    public bool IsAvailable => UnavailableReason.Length == 0;
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }

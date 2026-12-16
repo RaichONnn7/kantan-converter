@@ -1,6 +1,8 @@
 using KantanConverter.Core.Converters.Image;
+using KantanConverter.Core.Converters.Media;
 using KantanConverter.Core.Converters.Pdf;
 using KantanConverter.Core.Formats;
+using KantanConverter.Core.Media;
 
 namespace KantanConverter.Core.Conversion;
 
@@ -33,11 +35,13 @@ public sealed class ConverterRegistry
     }
 
     /// <summary>Registry with every converter the app ships.</summary>
-    public static ConverterRegistry CreateDefault()
+    /// <param name="ffmpeg">ffmpeg.exe to use; null uses the one next to the app.</param>
+    public static ConverterRegistry CreateDefault(FFmpegTool? ffmpeg = null)
     {
         var registry = new ConverterRegistry();
         foreach (var converter in ImageConverter.CreateAll()) registry.Register(converter);
         foreach (var converter in PdfComposeConverter.CreateAll()) registry.Register(converter);
+        foreach (var converter in MediaConverter.CreateAll(ffmpeg ?? FFmpegTool.Default)) registry.Register(converter);
         return registry;
     }
 

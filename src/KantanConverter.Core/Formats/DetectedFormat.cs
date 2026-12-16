@@ -1,7 +1,8 @@
 namespace KantanConverter.Core.Formats;
 
 /// <summary>Result of format detection: the category and the concrete format id (see <see cref="FormatIds"/>).</summary>
-public sealed record DetectedFormat(FileKind Kind, string Format)
+/// <param name="IsAnimated">GIF only: true when it has more than one frame.</param>
+public sealed record DetectedFormat(FileKind Kind, string Format, bool IsAnimated = false)
 {
     public static readonly DetectedFormat Unknown = new(FileKind.Unknown, FormatIds.Unknown);
 }

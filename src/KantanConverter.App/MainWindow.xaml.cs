@@ -1,6 +1,7 @@
-﻿using System.Windows;
+using System.Windows;
 using KantanConverter.App.ViewModels;
 using KantanConverter.Core.Conversion;
+using KantanConverter.Core.Media;
 
 namespace KantanConverter.App;
 
@@ -12,6 +13,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _vm;
+        // check ffmpeg.exe in the background now, so showing the first cards does not wait for it
+        _ = Task.Run(() => FFmpegTool.Default.Status);
         Loaded += OnLoaded;
     }
 

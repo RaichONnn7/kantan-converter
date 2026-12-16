@@ -147,5 +147,19 @@ public sealed class ThumbnailService : IDisposable
         }
     }
 
-    public void Dispose() => _gate.Dispose();
+    /// <summary>Releases the open PDF documents (WinRT objects) now instead of leaving them to finalizers at process exit.</summary>
+    public void Dispose()
+    {
+        List<Task<WinPdfDocument>> docs;
+        lock (_cacheLock)
+        {
+            docs = [.. _pdfs.Values];
+            _pdfs.Clear();
+            _cache.Clear();
+            _lru.Clear();
+        }
+        foreach (var task in docs)
+            if (task.IsCompletedSuccessfully && task.Result is WinRT.IWinRTObject winrt) winrt.NativeObject.Dispose();
+        _gate.Dispose();
+    }
 }

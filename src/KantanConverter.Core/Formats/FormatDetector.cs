@@ -22,18 +22,23 @@ public static class FormatDetector
     public static async Task<DetectedFormat> DetectAsync(string path, CancellationToken cancellationToken = default)
     {
         var buffer = new byte[HeaderSize];
-        int read;
         try
         {
             await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete, bufferSize: 4096, useAsync: true);
-            read = await stream.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false, cancellationToken);
+            var read = await stream.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false, cancellationToken);
+            var format = Detect(buffer.AsSpan(0, read));
+            if (format.Format == FormatIds.Gif)
+            {
+                stream.Position = 0;
+                format = format with { IsAnimated = await Task.Run(() => GifInspector.HasMultipleFrames(stream), cancellationToken) };
+            }
+            return format;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             return DetectedFormat.Unknown;
         }
-        return Detect(buffer.AsSpan(0, read));
     }
 
     /// <summary>Detects the format from the first bytes of a file.</summary>

@@ -16,6 +16,12 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
 
+  <!-- ffmpeg (LGPL build, placed by hand in tools\ffmpeg; not in git) goes next to the exe when present. -->
+  <ItemGroup>
+    <None Include="..\..\tools\ffmpeg\**\*" Link="tools\ffmpeg\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\KantanConverter.Core\KantanConverter.Core.csproj" />
   </ItemGroup>
