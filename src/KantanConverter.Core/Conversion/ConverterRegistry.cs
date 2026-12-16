@@ -11,7 +11,7 @@ public sealed record Candidate(IConverter Converter, IReadOnlyList<InputFile> Ap
 public sealed record CandidateGroup(FileKind Kind, IReadOnlyList<InputFile> Files, IReadOnlyList<Candidate> Candidates);
 
 /// <summary>Everything the home screen shows after a drop.</summary>
-/// <param name="Groups">One group per kind, in <see cref="FileKind"/> order. Unknown files form a group with no candidates.</param>
+/// <param name="Groups">One group per kind, in <see cref="FileKind"/> order. Unknown files come last, as a group with no candidates.</param>
 /// <param name="CrossKind">Converters that take several kinds at once (e.g. images + PDF → one PDF). Only offered when the drop mixes kinds.</param>
 public sealed record CandidateSet(IReadOnlyList<CandidateGroup> Groups, IReadOnlyList<Candidate> CrossKind);
 
@@ -50,7 +50,8 @@ public sealed class ConverterRegistry
 
         var groups = list
             .GroupBy(f => f.Format.Kind)
-            .OrderBy(g => g.Key)
+            .OrderBy(g => g.Key == FileKind.Unknown) // unsupported files last
+            .ThenBy(g => g.Key)
             .Select(g =>
             {
                 var groupFiles = g.ToList();

@@ -45,9 +45,9 @@ public class ConverterRegistryTests
 
         var set = registry.GetCandidates([png, heic, junk]);
 
-        Assert.Equal([FileKind.Unknown, FileKind.Image], set.Groups.Select(g => g.Kind));
-        Assert.Empty(set.Groups[0].Candidates);
-        var image = set.Groups[1];
+        Assert.Equal([FileKind.Image, FileKind.Unknown], set.Groups.Select(g => g.Kind));
+        Assert.Empty(set.Groups[1].Candidates);
+        var image = set.Groups[0];
         Assert.Equal([png, heic], image.Files);
         // WebP is offered, but only for the PNG (HEIC → WebP is not supported)
         var webp = image.Candidates.Single(c => c.Converter.Id == "image-to-webp");
@@ -87,6 +87,7 @@ public class ConverterRegistryTests
         public IReadOnlySet<FileKind> InputKinds { get; } = new HashSet<FileKind> { FileKind.Image, FileKind.Pdf };
         public string OutputFormat => FormatIds.Pdf;
         public OutputMode Mode => OutputMode.Combine;
+        public ConverterResource Resource => ConverterResource.Cpu;
         public bool CanAccept(DetectedFormat format) => InputKinds.Contains(format.Kind);
         public ConverterOptions CreateDefaultOptions() => NoOptions.Instance;
         public Task<ConversionResult> ConvertAsync(ConversionRequest request, IProgress<double>? progress, CancellationToken cancellationToken) =>

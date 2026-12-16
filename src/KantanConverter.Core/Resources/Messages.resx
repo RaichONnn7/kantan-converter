@@ -37,6 +37,9 @@
   <data name="Error_NameConflict" xml:space="preserve">
     <value>保存中に同じ名前のファイルが作られたため、保存できませんでした: {0}</value>
   </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>予期しないエラーが発生しました（{0}）</value>
+  </data>
   <data name="Warning_AnimatedFirstFrame" xml:space="preserve">
     <value>アニメーション GIF のため、最初のコマだけを変換しました: {0}</value>
   </data>

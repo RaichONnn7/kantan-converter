@@ -1,0 +1,246 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using KantanConverter.App.Localization;
+using KantanConverter.Core.Conversion;
+using KantanConverter.Core.Formats;
+using KantanConverter.Core.Inputs;
+using KantanConverter.Core.Jobs;
+using Microsoft.Win32;
+
+namespace KantanConverter.App.ViewModels;
+
+public enum HomeState
+{
+    Empty,
+    Detecting,
+    Candidates,
+    Running,
+    Done,
+}
+
+/// <summary>Home screen: drop → candidates → batch run → progress / result.</summary>
+public sealed partial class HomeViewModel : ObservableObject
+{
+    readonly ConverterRegistry _registry;
+    readonly List<string> _droppedPaths = [];
+    CancellationTokenSource? _collectCts;
+    CancellationTokenSource? _runCts;
+
+    public HomeViewModel(ConverterRegistry registry)
+    {
+        _registry = registry;
+        State = HomeState.Empty;
+        IncludeSubfolders = true;
+        UseSourceFolder = true;
+        EmptyNotice = "";
+        FileSummary = "";
+        ProgressText = "";
+        ResultText = "";
+    }
+
+    [ObservableProperty] public partial HomeState State { get; private set; }
+    [ObservableProperty] public partial bool IsDragOver { get; set; }
+
+    /// <summary>Shown on the empty screen, e.g. after a drop that held no files.</summary>
+    [ObservableProperty] public partial string EmptyNotice { get; private set; }
+
+    // --- candidates ---
+    [ObservableProperty] public partial string FileSummary { get; private set; }
+    [ObservableProperty] public partial bool HasFolders { get; private set; }
+    [ObservableProperty] public partial bool IncludeSubfolders { get; set; }
+    public ObservableCollection<CandidateGroupViewModel> Groups { get; } = [];
+    public ObservableCollection<CandidateCardViewModel> CrossKindCards { get; } = [];
+    [ObservableProperty] public partial bool HasCrossKind { get; private set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RunConversionCommand))]
+    public partial CandidateCardViewModel? SelectedCard { get; private set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RunConversionCommand))]
+    public partial bool UseSourceFolder { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RunConversionCommand))]
+    public partial string? OutputFolder { get; private set; }
+
+    // --- running / done ---
+    public ObservableCollection<JobItemViewModel> Jobs { get; } = [];
+    [ObservableProperty] public partial double OverallProgress { get; private set; }
+    [ObservableProperty] public partial string ProgressText { get; private set; }
+    [ObservableProperty] public partial string ResultText { get; private set; }
+    public ObservableCollection<JobItemViewModel> Failures { get; } = [];
+    [ObservableProperty] public partial bool HasFailures { get; private set; }
+
+    public bool CanAcceptDrop => State is not (HomeState.Running or HomeState.Detecting);
+
+    partial void OnStateChanged(HomeState value) => OnPropertyChanged(nameof(CanAcceptDrop));
+
+    /// <summary>Adds dropped or picked paths. On the result screen a new drop starts over.</summary>
+    public async Task AddPathsAsync(IEnumerable<string> paths)
+    {
+        if (!CanAcceptDrop) return;
+        if (State == HomeState.Done) ClearAll();
+        foreach (var p in paths)
+            if (!_droppedPaths.Contains(p, StringComparer.OrdinalIgnoreCase)) _droppedPaths.Add(p);
+        await CollectAsync();
+    }
+
+    partial void OnIncludeSubfoldersChanged(bool value)
+    {
+        if (State == HomeState.Candidates && HasFolders) _ = CollectAsync();
+    }
+
+    async Task CollectAsync()
+    {
+        _collectCts?.Cancel();
+        var cts = _collectCts = new CancellationTokenSource();
+        State = HomeState.Detecting;
+        try
+        {
+            var files = await InputCollector.CollectAsync(_droppedPaths, IncludeSubfolders, cts.Token);
+            if (cts.IsCancellationRequested) return;
+            HasFolders = InputCollector.ContainsFolder(_droppedPaths);
+            if (files.Count == 0)
+            {
+                ClearAll();
+                EmptyNotice = Strings.Get("Drop_NothingFound");
+                return;
+            }
+            ShowCandidates(files);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            // a newer collection replaced this one
+        }
+        catch (Exception e)
+        {
+            ClearAll();
+            ShowError(Strings.Format("Error_Collect", e.Message));
+        }
+    }
+
+    void ShowCandidates(IReadOnlyList<InputFile> files)
+    {
+        var set = _registry.GetCandidates(files);
+        SelectedCard = null;
+        Groups.Clear();
+        foreach (var g in set.Groups) Groups.Add(new CandidateGroupViewModel(g, OnCardSelected));
+        CrossKindCards.Clear();
+        foreach (var c in set.CrossKind) CrossKindCards.Add(new CandidateCardViewModel(c, files, OnCardSelected));
+        HasCrossKind = CrossKindCards.Count > 0;
+
+        var parts = set.Groups.Select(g => Strings.Format("Summary_Kind", CandidateGroupViewModel.KindLabel(g.Kind), g.Files.Count));
+        FileSummary = Strings.Format("Summary_Total", files.Count) + "（" + string.Join("、", parts) + "）";
+        EmptyNotice = "";
+        State = HomeState.Candidates;
+    }
+
+    void OnCardSelected(CandidateCardViewModel card)
+    {
+        foreach (var other in Groups.SelectMany(g => g.Cards).Concat(CrossKindCards))
+            if (other != card) other.IsSelected = false;
+        SelectedCard = card;
+    }
+
+    [RelayCommand]
+    async Task PickFilesAsync()
+    {
+        var dialog = new OpenFileDialog { Multiselect = true, Title = Strings.Get("Drop_Pick") };
+        if (dialog.ShowDialog() == true) await AddPathsAsync(dialog.FileNames);
+    }
+
+    [RelayCommand]
+    void ChooseOutputFolder()
+    {
+        var dialog = new OpenFolderDialog { Title = Strings.Get("Output_Choose") };
+        if (dialog.ShowDialog() != true) return;
+        OutputFolder = dialog.FolderName;
+        UseSourceFolder = false;
+    }
+
+    bool CanRunConversion() => SelectedCard is not null && (UseSourceFolder || !string.IsNullOrEmpty(OutputFolder));
+
+    [RelayCommand(CanExecute = nameof(CanRunConversion))]
+    async Task RunConversionAsync()
+    {
+        var card = SelectedCard!;
+        var jobs = JobPlanner.Plan(card.Candidate, UseSourceFolder ? null : OutputFolder);
+
+        Jobs.Clear();
+        Failures.Clear();
+        HasFailures = false;
+        foreach (var job in jobs) Jobs.Add(new JobItemViewModel(job, UpdateOverall));
+        UpdateOverall();
+        State = HomeState.Running;
+
+        using var cts = _runCts = new CancellationTokenSource();
+        var summary = await new BatchRunner().RunAsync(jobs, cts.Token);
+        _runCts = null;
+
+        // job events are dispatched; let pending row updates land before summarizing
+        await Application.Current.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+        UpdateOverall();
+        foreach (var item in Jobs.Where(j => j.Job.Status == JobStatus.Failed)) Failures.Add(item);
+        HasFailures = Failures.Count > 0;
+        ResultText = summary.Cancelled > 0
+            ? Strings.Format("Done_CountsCancelled", summary.Succeeded, summary.Failed, summary.Cancelled)
+            : Strings.Format("Done_Counts", summary.Succeeded, summary.Failed);
+        State = HomeState.Done;
+    }
+
+    void UpdateOverall()
+    {
+        if (Jobs.Count == 0) { OverallProgress = 0; ProgressText = ""; return; }
+        OverallProgress = Jobs.Average(j => j.Completion) * 100;
+        ProgressText = Strings.Format("Running_Count", Jobs.Count(j => j.Job.IsFinished), Jobs.Count);
+    }
+
+    [RelayCommand]
+    void CancelAll() => _runCts?.Cancel();
+
+    [RelayCommand]
+    void OpenOutput()
+    {
+        var first = Jobs.SelectMany(j => j.Job.OutputPaths).FirstOrDefault(File.Exists);
+        try
+        {
+            if (first is not null)
+                Process.Start("explorer.exe", $"/select,\"{first}\"");
+            else if (!UseSourceFolder && OutputFolder is not null)
+                Process.Start("explorer.exe", $"\"{OutputFolder}\"");
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            ShowError(Strings.Format("Error_OpenOutput", e.Message));
+        }
+    }
+
+    [RelayCommand]
+    void StartOver()
+    {
+        ClearAll();
+    }
+
+    void ClearAll()
+    {
+        _collectCts?.Cancel();
+        _droppedPaths.Clear();
+        Groups.Clear();
+        CrossKindCards.Clear();
+        HasCrossKind = false;
+        SelectedCard = null;
+        HasFolders = false;
+        Jobs.Clear();
+        Failures.Clear();
+        HasFailures = false;
+        EmptyNotice = "";
+        State = HomeState.Empty;
+    }
+
+    static void ShowError(string message) =>
+        MessageBox.Show(message, Strings.Get("Error_Title"), MessageBoxButton.OK, MessageBoxImage.Error);
+}

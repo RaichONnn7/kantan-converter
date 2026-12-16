@@ -52,6 +52,7 @@ public sealed class ImageConverter : IConverter
     public IReadOnlySet<FileKind> InputKinds => Kinds;
     public string OutputFormat { get; }
     public OutputMode Mode => OutputMode.Individual;
+    public ConverterResource Resource => ConverterResource.Cpu;
 
     public bool CanAccept(DetectedFormat format) =>
         format.Kind == FileKind.Image

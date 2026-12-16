@@ -1,12 +1,296 @@
-﻿<Window x:Class="KantanConverter.App.MainWindow"
+<Window x:Class="KantanConverter.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:KantanConverter.App"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        xmlns:loc="clr-namespace:KantanConverter.App.Localization"
+        xmlns:vm="clr-namespace:KantanConverter.App.ViewModels"
+        xmlns:jobs="clr-namespace:KantanConverter.Core.Jobs;assembly=KantanConverter.Core"
+        Title="{loc:Str App_Title}" Width="980" Height="700" MinWidth="720" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Yu Gothic UI" FontSize="15"
+        AllowDrop="True" DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
 
+    <Window.Resources>
+        <!-- conversion card: a RadioButton so exactly one is chosen -->
+        <DataTemplate x:Key="CardTemplate" DataType="{x:Type vm:CandidateCardViewModel}">
+            <RadioButton GroupName="cards" IsChecked="{Binding IsSelected}" Margin="0,0,12,12" Cursor="Hand"
+                         AutomationProperties.Name="{Binding Title}"
+                         Width="260" VerticalAlignment="Stretch">
+                <RadioButton.Template>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="2" CornerRadius="12" Padding="16,14">
+                            <StackPanel>
+                                <Border x:Name="Badge" HorizontalAlignment="Left" CornerRadius="6" Padding="8,2"
+                                        Background="{StaticResource AccentSoftBrush}">
+                                    <TextBlock x:Name="BadgeText" Text="{Binding ModeText}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource AccentBrush}" />
+                                </Border>
+                                <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,4" />
+                                <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" />
+                                <TextBlock Text="{Binding SkipText}" FontSize="13" Margin="0,6,0,0"
+                                           Style="{StaticResource Subtle}"
+                                           Visibility="{Binding SkipText, Converter={StaticResource HasValueVis}}" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsCombine}" Value="True">
+                                <Setter TargetName="Badge" Property="Background" Value="{StaticResource CombineSoftBrush}" />
+                                <Setter TargetName="BadgeText" Property="Foreground" Value="{StaticResource CombineBrush}" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#9DB7F5" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                            </Trigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsCombine}" Value="True" />
+                                    <Condition Binding="{Binding IsSelected}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource CombineBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CombineSoftBrush}" />
+                            </MultiDataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </RadioButton.Template>
+            </RadioButton>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="WrapPanel">
+            <WrapPanel />
+        </ItemsPanelTemplate>
+
+        <!-- progress row -->
+        <DataTemplate x:Key="JobTemplate" DataType="{x:Type vm:JobItemViewModel}">
+            <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="72" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="180" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="StatusLabel" Text="{Binding StatusText}" FontWeight="SemiBold"
+                               Foreground="{StaticResource SubtleTextBrush}" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="MessageText" Text="{Binding Message}" FontSize="13" Style="{StaticResource Subtle}"
+                                   Visibility="{Binding Message, Converter={StaticResource HasValueVis}}" />
+                    </StackPanel>
+                    <ProgressBar Grid.Column="2" Value="{Binding Progress, Mode=OneWay}" VerticalAlignment="Top" Margin="0,6,0,0" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static jobs:JobStatus.Running}">
+                    <Setter TargetName="StatusLabel" Property="Foreground" Value="{StaticResource AccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static jobs:JobStatus.Succeeded}">
+                    <Setter TargetName="StatusLabel" Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static jobs:JobStatus.Failed}">
+                    <Setter TargetName="StatusLabel" Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                    <Setter TargetName="MessageText" Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="28,20,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="{loc:Str App_Title}" FontSize="26" FontWeight="Bold" />
+            <TextBlock Text="{loc:Str App_Subtitle}" Style="{StaticResource Subtle}" />
+        </StackPanel>
+
+        <!-- 1. empty: big drop area -->
+        <Border Grid.Row="1" x:Name="DropArea" CornerRadius="18" BorderThickness="2.5" Background="{StaticResource CardBrush}"
+                Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Empty}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="BorderBrush">
+                        <Setter.Value>
+                            <DrawingBrush Viewport="0,0,16,16" ViewportUnits="Absolute" TileMode="Tile">
+                                <DrawingBrush.Drawing>
+                                    <GeometryDrawing Brush="#AEB8CC" Geometry="M0,0 H8 V8 H0 Z M8,8 H16 V16 H8 Z" />
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsDragOver}" Value="True">
+                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="&#xE898;" FontFamily="Segoe MDL2 Assets" FontSize="56" HorizontalAlignment="Center"
+                           Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="{loc:Str Drop_Title}" FontSize="24" FontWeight="SemiBold" Margin="0,16,0,6"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Str Drop_Sub}" Style="{StaticResource Subtle}" HorizontalAlignment="Center" />
+                <Button Content="{loc:Str Drop_Pick}" Command="{Binding PickFilesCommand}" Margin="0,24,0,0"
+                        HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding EmptyNotice}" Foreground="{StaticResource ErrorBrush}" Margin="0,16,0,0"
+                           HorizontalAlignment="Center"
+                           Visibility="{Binding EmptyNotice, Converter={StaticResource HasValueVis}}" />
+            </StackPanel>
+        </Border>
+
+        <!-- 2. detecting -->
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Width="360"
+                    Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Detecting}">
+            <TextBlock Text="{loc:Str Detecting}" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,12" />
+            <ProgressBar IsIndeterminate="True" />
+        </StackPanel>
+
+        <!-- 3. candidates -->
+        <Grid Grid.Row="1" Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Candidates}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel>
+                <TextBlock Text="{Binding FileSummary}" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Str Candidates_Hint}" Style="{StaticResource Subtle}" />
+                <CheckBox Content="{loc:Str IncludeSubfolders}" IsChecked="{Binding IncludeSubfolders}" Margin="0,8,0,0"
+                          VerticalContentAlignment="Center"
+                          Visibility="{Binding HasFolders, Converter={StaticResource HasValueVis}}" />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:CandidateGroupViewModel}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Header}" Style="{StaticResource SectionTitle}" />
+                                    <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource CardTemplate}"
+                                                  ItemsPanel="{StaticResource WrapPanel}" />
+                                    <TextBlock Text="{Binding Notice}" Style="{StaticResource Subtle}"
+                                               Visibility="{Binding Notice, Converter={StaticResource HasValueVis}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Visibility="{Binding HasCrossKind, Converter={StaticResource HasValueVis}}">
+                        <TextBlock Text="{loc:Str CrossKind_Header}" Style="{StaticResource SectionTitle}" />
+                        <ItemsControl ItemsSource="{Binding CrossKindCards}" ItemTemplate="{StaticResource CardTemplate}"
+                                      ItemsPanel="{StaticResource WrapPanel}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- output folder + actions -->
+            <Border Grid.Row="2" Background="{StaticResource CardBrush}" CornerRadius="12" Padding="16,12" Margin="0,12,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Str Output_Label}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <RadioButton Content="{loc:Str Output_Source}" GroupName="output" IsChecked="{Binding UseSourceFolder}"
+                                     VerticalContentAlignment="Center" Margin="0,2" />
+                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                            <RadioButton Content="{loc:Str Output_Custom}" GroupName="output" VerticalContentAlignment="Center"
+                                         IsChecked="{Binding UseSourceFolder, Converter={StaticResource Not}}" />
+                            <TextBlock Text="{Binding OutputFolder, TargetNullValue={loc:Str Output_NotChosen}}" Margin="10,0"
+                                       VerticalAlignment="Center" Style="{StaticResource Subtle}" MaxWidth="320"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Button Content="{loc:Str Output_Choose}" Command="{Binding ChooseOutputFolderCommand}"
+                                    MinHeight="34" MinWidth="0" FontSize="14" Padding="12,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{loc:Str StartOver}" Command="{Binding StartOverCommand}" Margin="0,0,12,0" />
+                        <Button Content="{loc:Str Convert}" Command="{Binding RunConversionCommand}"
+                                Style="{StaticResource PrimaryButton}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 4. running / done -->
+        <Grid Grid.Row="1" Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter='Running,Done'}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel>
+                <Grid>
+                    <TextBlock Text="{loc:Str Running_Title}" FontSize="20" FontWeight="SemiBold"
+                               Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Running}" />
+                    <TextBlock Text="{loc:Str Done_Title}" FontSize="20" FontWeight="SemiBold"
+                               Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Done}" />
+                    <TextBlock Text="{Binding ProgressText}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                               Style="{StaticResource Subtle}" />
+                </Grid>
+                <ProgressBar Value="{Binding OverallProgress, Mode=OneWay}" Height="14" Margin="0,10,0,6" />
+                <TextBlock Text="{Binding ResultText}" FontSize="18" FontWeight="SemiBold"
+                           Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Done}" />
+            </StackPanel>
+
+            <!-- failures with reasons -->
+            <Border Grid.Row="1" Background="#FEF2F2" CornerRadius="10" Padding="14,10" Margin="0,10,0,0"
+                    Visibility="{Binding HasFailures, Converter={StaticResource HasValueVis}}">
+                <StackPanel>
+                    <TextBlock Text="{loc:Str Done_Failures}" FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" />
+                    <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Failures}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:JobItemViewModel}">
+                                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0">
+                                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text="：" />
+                                        <Run Text="{Binding Message, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- one row per job; virtualized so thousands of files stay fast -->
+            <ListBox Grid.Row="2" ItemsSource="{Binding Jobs}" ItemTemplate="{StaticResource JobTemplate}" Margin="0,12,0,0"
+                     Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button Content="{loc:Str CancelAll}" Command="{Binding CancelAllCommand}" Style="{StaticResource DangerButton}"
+                        Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Running}" />
+                <Button Content="{loc:Str OpenOutput}" Command="{Binding OpenOutputCommand}" Margin="0,0,12,0"
+                        Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Done}" />
+                <Button Content="{loc:Str Again}" Command="{Binding StartOverCommand}" Style="{StaticResource PrimaryButton}"
+                        Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Done}" />
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

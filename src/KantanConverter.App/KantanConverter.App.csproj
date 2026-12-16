@@ -1,10 +1,20 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- WPF UI (MVVM). Screens are built in stage 2. TargetFramework comes from Directory.Build.props. -->
+  <!-- WPF UI (MVVM). TargetFramework comes from Directory.Build.props. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <AssemblyName>KantanConverter</AssemblyName>
   </PropertyGroup>
+
+  <!-- WPF projects leave System.IO out of the implicit usings. -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\KantanConverter.Core\KantanConverter.Core.csproj" />

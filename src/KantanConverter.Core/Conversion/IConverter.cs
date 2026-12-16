@@ -12,6 +12,16 @@ public enum OutputMode
     Combine,
 }
 
+/// <summary>What a converter mainly uses; the batch runner limits concurrency per resource.</summary>
+public enum ConverterResource
+{
+    /// <summary>In-process CPU work (Magick.NET, PDFsharp). Runs in parallel by core count.</summary>
+    Cpu,
+
+    /// <summary>An external ffmpeg.exe process. At most 2 at a time.</summary>
+    FFmpeg,
+}
+
 /// <summary>One conversion (e.g. "image → PNG"). Every conversion in the app implements this.</summary>
 public interface IConverter
 {
@@ -28,6 +38,8 @@ public interface IConverter
     string OutputFormat { get; }
 
     OutputMode Mode { get; }
+
+    ConverterResource Resource { get; }
 
     /// <summary>True if this converter can take a file of this format.</summary>
     bool CanAccept(DetectedFormat format);
