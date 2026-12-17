@@ -151,4 +151,13 @@
   <data name="Note_PdfSplit" xml:space="preserve">
     <value>1ページずつ別の PDF に分けます。</value>
   </data>
+  <data name="Warning_SettingsBroken" xml:space="preserve">
+    <value>設定ファイルが壊れていたため、既定の設定で起動しました（元のファイルは {0} に残してあります）。</value>
+  </data>
+  <data name="Warning_SettingsUnreadable" xml:space="preserve">
+    <value>設定ファイルを読み込めなかったため、既定の設定で起動しました: {0}</value>
+  </data>
+  <data name="Error_SettingsSave" xml:space="preserve">
+    <value>設定を保存できませんでした: {0}</value>
+  </data>
 </root>

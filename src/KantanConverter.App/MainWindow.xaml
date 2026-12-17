@@ -115,10 +115,21 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel Margin="0,0,0,16">
-            <TextBlock Text="{loc:Str App_Title}" FontSize="26" FontWeight="Bold" />
-            <TextBlock Text="{loc:Str App_Subtitle}" Style="{StaticResource Subtle}" />
-        </StackPanel>
+        <DockPanel Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Top"
+                    MinHeight="40" MinWidth="0" FontSize="14" Padding="14,0"
+                    AutomationProperties.Name="{loc:Str Settings_Title}"
+                    Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter='Empty,Candidates,Done'}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Str Settings_Title}" />
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Text="{loc:Str App_Title}" FontSize="26" FontWeight="Bold" />
+                <TextBlock Text="{loc:Str App_Subtitle}" Style="{StaticResource Subtle}" />
+            </StackPanel>
+        </DockPanel>
 
         <!-- 1. empty: big drop area -->
         <Border Grid.Row="1" x:Name="DropArea" CornerRadius="18" BorderThickness="2.5" Background="{StaticResource CardBrush}"
@@ -199,6 +210,11 @@
                         <ItemsControl ItemsSource="{Binding CrossKindCards}" ItemTemplate="{StaticResource CardTemplate}"
                                       ItemsPanel="{StaticResource WrapPanel}" />
                     </StackPanel>
+                    <!-- options of the selected card (this run only) -->
+                    <StackPanel Visibility="{Binding CardOptions, Converter={StaticResource HasValueVis}}">
+                        <TextBlock Text="{loc:Str Opt_CardTitle}" Style="{StaticResource SectionTitle}" />
+                        <views:OptionsView DataContext="{Binding CardOptions}" />
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
 
@@ -235,6 +251,34 @@
         <!-- 3b. page editor (images → PDF, PDF merge / edit) -->
         <views:PageEditorView Grid.Row="1" DataContext="{Binding Editor}"
                               Visibility="{Binding DataContext.State, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StateVis}, ConverterParameter=Editing}" />
+
+        <!-- 5. settings: the defaults every conversion starts from -->
+        <Grid Grid.Row="1" Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Settings}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock Text="{loc:Str Settings_Title}" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Str Settings_Subtitle}" Style="{StaticResource Subtle}" Margin="0,2,0,10" TextWrapping="Wrap" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <views:OptionsView DataContext="{Binding SettingsEditor}" />
+            </ScrollViewer>
+            <Border Grid.Row="2" Background="{StaticResource CardBrush}" CornerRadius="12" Padding="16,12" Margin="0,12,0,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="{loc:Str Editor_Back}" Command="{Binding CloseSettingsCommand}" Margin="0,0,12,0" />
+                        <Button Content="{loc:Str Settings_Save}" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" />
+                    </StackPanel>
+                    <Button Content="{loc:Str Settings_Reset}" Command="{Binding ResetSettingsCommand}" DockPanel.Dock="Left"
+                            MinHeight="40" MinWidth="0" FontSize="14" Padding="14,0" />
+                    <TextBlock Text="{Binding SettingsMessage}" VerticalAlignment="Center" Margin="14,0" TextWrapping="Wrap"
+                               Style="{StaticResource Subtle}" />
+                </DockPanel>
+            </Border>
+        </Grid>
 
         <!-- 4. running / done -->
         <Grid Grid.Row="1" Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter='Running,Done'}">

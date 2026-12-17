@@ -10,6 +10,7 @@ using KantanConverter.Core.Inputs;
 using KantanConverter.Core.Jobs;
 using KantanConverter.Core.Converters.Pdf;
 using KantanConverter.Core.Pages;
+using KantanConverter.Core.Settings;
 using Microsoft.Win32;
 
 namespace KantanConverter.App.ViewModels;
@@ -22,30 +23,39 @@ public enum HomeState
     Editing,
     Running,
     Done,
+    Settings,
 }
 
 /// <summary>Home screen: drop → candidates → (page editor) → batch run → progress / result.</summary>
 public sealed partial class HomeViewModel : ObservableObject
 {
     readonly ConverterRegistry _registry;
+    readonly SettingsStore _store;
+    AppSettings _settings;
+    HomeState _stateBeforeSettings;
     readonly ThumbnailService _thumbnails = new();
     readonly List<string> _droppedPaths = [];
     CancellationTokenSource? _collectCts;
     CancellationTokenSource? _runCts;
 
-    public HomeViewModel(ConverterRegistry registry)
+    public HomeViewModel(ConverterRegistry registry, SettingsStore store)
     {
         _registry = registry;
+        _store = store;
+        _settings = store.Load(out var settingsWarning);
         State = HomeState.Empty;
         IncludeSubfolders = true;
         UseSourceFolder = true;
-        EmptyNotice = "";
+        EmptyNotice = settingsWarning ?? "";
+        SettingsMessage = "";
         FileSummary = "";
         ProgressText = "";
         ResultText = "";
     }
 
-    [ObservableProperty] public partial HomeState State { get; private set; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenSettingsCommand))]
+    public partial HomeState State { get; private set; }
     [ObservableProperty] public partial bool IsDragOver { get; set; }
 
     /// <summary>Shown on the empty screen, e.g. after a drop that held no files.</summary>
@@ -74,6 +84,14 @@ public sealed partial class HomeViewModel : ObservableObject
     // --- page editor ---
     [ObservableProperty] public partial PageEditorViewModel? Editor { get; private set; }
 
+    // --- options ---
+    /// <summary>Options of the selected card, for this run only (starts from the saved settings).</summary>
+    [ObservableProperty] public partial OptionsViewModel? CardOptions { get; private set; }
+
+    /// <summary>The settings screen's editor (defaults saved to settings.json).</summary>
+    [ObservableProperty] public partial OptionsViewModel? SettingsEditor { get; private set; }
+    [ObservableProperty] public partial string SettingsMessage { get; private set; }
+
     // --- running / done ---
     public ObservableCollection<JobItemViewModel> Jobs { get; } = [];
     [ObservableProperty] public partial double OverallProgress { get; private set; }
@@ -82,7 +100,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public ObservableCollection<JobItemViewModel> Failures { get; } = [];
     [ObservableProperty] public partial bool HasFailures { get; private set; }
 
-    public bool CanAcceptDrop => State is not (HomeState.Running or HomeState.Detecting);
+    public bool CanAcceptDrop => State is not (HomeState.Running or HomeState.Detecting or HomeState.Settings);
 
     partial void OnStateChanged(HomeState value) => OnPropertyChanged(nameof(CanAcceptDrop));
 
@@ -139,6 +157,7 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         var set = _registry.GetCandidates(files);
         SelectedCard = null;
+        CardOptions = null;
         Groups.Clear();
         foreach (var g in set.Groups) Groups.Add(new CandidateGroupViewModel(g, OnCardSelected));
         CrossKindCards.Clear();
@@ -156,6 +175,8 @@ public sealed partial class HomeViewModel : ObservableObject
         foreach (var other in Groups.SelectMany(g => g.Cards).Concat(CrossKindCards))
             if (other != card) other.IsSelected = false;
         SelectedCard = card;
+        var options = new OptionsViewModel(_settings, card.Candidate.Converter);
+        CardOptions = options.HasAny ? options : null;
     }
 
     [RelayCommand]
@@ -187,12 +208,15 @@ public sealed partial class HomeViewModel : ObservableObject
             await OpenEditorAsync(candidate);
             return;
         }
-        await RunJobsAsync(JobPlanner.Plan(candidate, ChosenOutputFolder));
+        await RunJobsAsync(JobPlanner.Plan(candidate, ChosenOutputFolder, CardOptions?.BuildFor(candidate.Converter)));
     }
 
     async Task OpenEditorAsync(Candidate candidate)
     {
-        Editor = new PageEditorViewModel(candidate.Converter, _thumbnails, CreateFromEditorAsync, CloseEditor);
+        Editor = new PageEditorViewModel(candidate.Converter, _thumbnails, CreateFromEditorAsync, CloseEditor)
+        {
+            UseA4 = _settings.ImagePdfPageSize == PdfPageSize.A4,
+        };
         State = HomeState.Editing;
         await Editor.LoadAsync(candidate.ApplicableFiles);
     }
@@ -210,6 +234,51 @@ public sealed partial class HomeViewModel : ObservableObject
         Editor?.ReleaseThumbnails();
         Editor = null;
         if (!keepState) State = HomeState.Candidates;
+    }
+
+    // --- settings screen ---
+
+    bool CanOpenSettings() => State is HomeState.Empty or HomeState.Candidates or HomeState.Done;
+
+    [RelayCommand(CanExecute = nameof(CanOpenSettings))]
+    void OpenSettings()
+    {
+        _stateBeforeSettings = State;
+        SettingsEditor = new OptionsViewModel(_settings);
+        SettingsMessage = "";
+        State = HomeState.Settings;
+    }
+
+    [RelayCommand]
+    void SaveSettings()
+    {
+        try
+        {
+            var settings = SettingsEditor!.ToSettings().Normalize();
+            _store.Save(settings);
+            _settings = settings;
+            CloseSettings();
+        }
+        catch (ConversionException e)
+        {
+            SettingsMessage = e.Message;
+        }
+    }
+
+    [RelayCommand]
+    void ResetSettings()
+    {
+        SettingsEditor?.Load(new AppSettings());
+        SettingsMessage = Strings.Get("Settings_ResetDone");
+    }
+
+    [RelayCommand]
+    void CloseSettings()
+    {
+        SettingsEditor = null;
+        State = _stateBeforeSettings;
+        // a card picked before opening the settings gets the new defaults
+        if (SelectedCard is { } card) OnCardSelected(card);
     }
 
     async Task RunJobsAsync(IReadOnlyList<ConversionJob> jobs)
@@ -278,6 +347,7 @@ public sealed partial class HomeViewModel : ObservableObject
         CrossKindCards.Clear();
         HasCrossKind = false;
         SelectedCard = null;
+        CardOptions = null;
         HasFolders = false;
         Jobs.Clear();
         Failures.Clear();

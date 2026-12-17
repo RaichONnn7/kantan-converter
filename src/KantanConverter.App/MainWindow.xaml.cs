@@ -2,12 +2,13 @@ using System.Windows;
 using KantanConverter.App.ViewModels;
 using KantanConverter.Core.Conversion;
 using KantanConverter.Core.Media;
+using KantanConverter.Core.Settings;
 
 namespace KantanConverter.App;
 
 public partial class MainWindow : Window
 {
-    readonly HomeViewModel _vm = new(ConverterRegistry.CreateDefault());
+    readonly HomeViewModel _vm = new(ConverterRegistry.CreateDefault(), new SettingsStore(SettingsStore.DefaultPath));
 
     public MainWindow()
     {
