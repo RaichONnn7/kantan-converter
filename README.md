@@ -1,0 +1,53 @@
+# かんたんこんばーたん
+
+ネットにつながずに使える、Windows 用の軽量ファイル変換アプリです。
+ファイルをドロップすると変換の候補が出て、複数のファイルをまとめて変換できます。
+
+## ダウンロード
+
+[Releases](https://github.com/RaichONnn7/kantan-converter/releases) から `KantanConverter_<版>_win-x64.zip` をダウンロードし、
+好きな場所に展開して `KantanConverter.exe` を起動してください。インストールは不要です。
+
+- 対応 OS: Windows 10 (2004 以降) / Windows 11、64 ビット
+- .NET のインストールは不要です（アプリに含まれています）
+- コード署名をしていないため、初回起動時に「Windows によって PC が保護されました」と出ることがあります。
+  「詳細情報」→「実行」で起動できます。
+
+## できること
+
+| 種類 | 変換 |
+|---|---|
+| 画像 | PNG / JPG / WebP / BMP の相互変換、HEIC → JPG / PNG、GIF → 静止画、PDF にする（まとめる / 1枚ずつ） |
+| PDF | 画像にする、結合、分割、ページの削除・回転・並べ替え、圧縮、ページ番号、透かし |
+| 動画 | MP3 / M4A（音声の取り出し）、GIF アニメ |
+| 音声 | MP3 / WAV / M4A の相互変換（FLAC / OGG も読み込み可） |
+| GIF アニメ | MP4 |
+
+- 元のファイルは上書きしません。同じ名前があれば「名前 (1)」のように別の名前で保存します。
+- 形式が変わらない変換は、名前に `_comp`（圧縮）、`_pagenum`（ページ番号）、`_watermark`（透かし）、`_edit`（ページ編集）を付けます。
+- 画質やビットレートなどの既定値は右上の「設定」で変えられます。変換ごとに、カードの下のオプションで今回だけ変えることもできます。
+- 設定は `%AppData%\KantanConverter\settings.json` に保存されます。
+
+## ビルド
+
+.NET 10 SDK が必要です。
+
+```
+dotnet build
+dotnet test
+```
+
+動画・音声の変換には FFmpeg の LGPL ビルドが必要です。`tools\ffmpeg\ffmpeg.exe` に置いてください（git には含めていません）。
+
+配布用のフォルダは次で作れます（`artifacts\publish\win-x64` に出力）。
+
+```
+dotnet publish src\KantanConverter.App -p:PublishProfile=win-x64
+```
+
+Inno Setup 6 があれば、`iscc installer\KantanConverter.iss` でインストーラーも作れます。
+
+## 使っているソフトウェア
+
+FFmpeg（LGPL 3.0）、Magick.NET / ImageMagick（Apache 2.0 ほか）、PDFsharp（MIT）、CommunityToolkit.Mvvm（MIT）、.NET（MIT）。
+ライセンスの全文は [licenses](licenses) フォルダと、アプリの「設定」→「このアプリについて」にあります。

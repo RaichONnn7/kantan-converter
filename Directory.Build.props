@@ -2,7 +2,7 @@
   <!-- Shared by every project: nullable on, zero warnings (warnings fail the build), x64 only (Magick.NET-Q8-x64). -->
   <PropertyGroup>
     <Product>かんたんこんばーたん</Product>
-    <Version>0.0.0.7</Version>
+    <Version>1.0.0.0</Version>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

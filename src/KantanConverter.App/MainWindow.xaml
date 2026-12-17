@@ -5,7 +5,7 @@
         xmlns:vm="clr-namespace:KantanConverter.App.ViewModels"
         xmlns:views="clr-namespace:KantanConverter.App.Views"
         xmlns:jobs="clr-namespace:KantanConverter.Core.Jobs;assembly=KantanConverter.Core"
-        Title="{loc:Str App_Title}" Width="980" Height="700" MinWidth="720" MinHeight="540"
+        Title="{loc:Str App_Title}" Icon="/Assets/app.ico" Width="980" Height="700" MinWidth="720" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource PageBrush}" Foreground="{StaticResource TextBrush}"
         FontFamily="Yu Gothic UI" FontSize="15"
