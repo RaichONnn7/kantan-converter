@@ -1,0 +1,21 @@
+FFmpeg
+======
+
+This software uses FFmpeg (https://ffmpeg.org/), licensed under the
+GNU Lesser General Public License version 3 (see FFmpeg-LGPL-3.0.txt).
+FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
+
+The bundled ffmpeg.exe is an unmodified LGPL build from the FFmpeg-Builds project:
+  https://github.com/FFmpeg-Builds/FFmpeg-Builds
+  release:  autobuild-2026-12-16-13-58
+  asset:    ffmpeg-n9.1-53-gc00b149001-win64-lgpl-9.1.zip
+  sha256:   c651731d7fc9cb04d51140dad9e2b4c24fbef58d9cfb5bdffba82c61347b5f5a
+
+ffmpeg version n9.1-53-gc00b149001-20261216 Copyright (c) 2000-2026 the FFmpeg developers
+configuration: --prefix=/ffbuild/prefix --pkg-config-flags=--static --pkg-config=pkg-config --cross-prefix=x86_64-w64-mingw32- --arch=x86_64 --target-os=mingw32 --enable-version3 --disable-debug --disable-w32threads --enable-pthreads --enable-iconv --enable-zlib --enable-libxml2 --enable-libvmaf --enable-fontconfig --enable-libharfbuzz --enable-libfreetype --enable-libfribidi --enable-lcms2 --enable-vulkan --enable-libdav1d --enable-libvorbis --enable-librav1e --enable-librsvg --disable-libxcb --disable-xlib --disable-libpulse --enable-gmp --enable-lzma --enable-liblcevc-dec --enable-opencl --enable-amf --enable-libaom --disable-avisynth --enable-chromaprint --disable-libdavs2 --disable-libdvdread --disable-libdvdnav --disable-libfdk-aac --enable-ffnvcodec --enable-cuda-llvm --disable-frei0r --enable-libgme --enable-libkvazaar --enable-libaribb24 --enable-libaribcaption --enable-libass --enable-libbluray --enable-libcurl --enable-libjxl --enable-libmp3lame --enable-libopus --enable-libplacebo --enable-librist --enable-libssh --enable-libtheora --enable-libvpx --enable-libwebp --enable-libzmq --enable-lv2 --enable-libvpl --enable-openal --enable-liboapv --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenh264 --enable-libopenjpeg --enable-libopenmpt --disable-librubberband --enable-schannel --enable-sdl2 --enable-libsnappy --enable-libsoxr --enable-libsrt --enable-libsvtav1 --enable-libtwolame --enable-libuavs3d --disable-libdrm --enable-vaapi --enable-vapoursynth --disable-libvidstab --enable-libvvenc --disable-whisper --disable-libx264 --disable-libx265 --disable-libxavs2 --disable-libxvid --enable-libzimg --disable-libzvbi --extra-cflags=-DLIBTWOLAME_STATIC --extra-cxxflags= --extra-libs=-lgomp --extra-ldflags=-pthread --extra-ldexeflags= --cc=x86_64-w64-mingw32-gcc --cxx=x86_64-w64-mingw32-g++ --ar=x86_64-w64-mingw32-gcc-ar --ranlib=x86_64-w64-mingw32-gcc-ranlib --nm=x86_64-w64-mingw32-gcc-nm --extra-version=20261216
+
+Source code:
+  FFmpeg:          https://github.com/FFmpeg/FFmpeg (tag n9.1 and the commit named above)
+  Build scripts:   https://github.com/FFmpeg-Builds/FFmpeg-Builds
+The application runs ffmpeg.exe as a separate program; it is not linked into the application.
+You may replace tools\ffmpeg\ffmpeg.exe with your own build.

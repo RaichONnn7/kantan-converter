@@ -1,0 +1,4 @@
+Microsoft.Windows.SDK.NET (Windows Runtime projection for .NET, 10.0.19041)
+© Microsoft Corporation. All rights reserved.
+License: https://aka.ms/WinSDKLicenseURL
+Used for Windows.Data.Pdf (built into Windows).

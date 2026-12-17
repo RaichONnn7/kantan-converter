@@ -130,4 +130,9 @@
   <data name="Settings_Save" xml:space="preserve"><value>保存</value></data>
   <data name="Settings_Reset" xml:space="preserve"><value>既定に戻す</value></data>
   <data name="Settings_ResetDone" xml:space="preserve"><value>既定の値に戻しました。「保存」を押すと確定します。</value></data>
+  <data name="About_Title" xml:space="preserve"><value>このアプリについて</value></data>
+  <data name="About_Version" xml:space="preserve"><value>かんたんこんばーたん バージョン {0}</value></data>
+  <data name="About_Licenses" xml:space="preserve"><value>このアプリは次のソフトウェアを使っています。ライセンスの全文はインストール先の licenses フォルダにもあります。</value></data>
+  <data name="About_ShowLicense" xml:space="preserve"><value>ライセンスを見る</value></data>
+  <data name="About_LicenseMissing" xml:space="preserve"><value>ライセンスのファイルが見つかりません: {0}</value></data>
 </root>

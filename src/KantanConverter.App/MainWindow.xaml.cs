@@ -8,10 +8,12 @@ namespace KantanConverter.App;
 
 public partial class MainWindow : Window
 {
-    readonly HomeViewModel _vm = new(ConverterRegistry.CreateDefault(), new SettingsStore(SettingsStore.DefaultPath));
+    readonly HomeViewModel _vm;
 
     public MainWindow()
     {
+        _vm = new HomeViewModel(ConverterRegistry.CreateDefault(), new SettingsStore(SettingsStore.DefaultPath),
+            (title, text) => new Views.TextWindow(title, text) { Owner = this }.Show());
         InitializeComponent();
         DataContext = _vm;
         // check ffmpeg.exe in the background now, so showing the first cards does not wait for it

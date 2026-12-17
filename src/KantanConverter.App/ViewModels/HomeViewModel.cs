@@ -38,9 +38,10 @@ public sealed partial class HomeViewModel : ObservableObject
     CancellationTokenSource? _collectCts;
     CancellationTokenSource? _runCts;
 
-    public HomeViewModel(ConverterRegistry registry, SettingsStore store)
+    public HomeViewModel(ConverterRegistry registry, SettingsStore store, Action<string, string> showText)
     {
         _registry = registry;
+        About = new AboutViewModel(showText);
         _store = store;
         _settings = store.Load(out var settingsWarning);
         State = HomeState.Empty;
@@ -91,6 +92,9 @@ public sealed partial class HomeViewModel : ObservableObject
     /// <summary>The settings screen's editor (defaults saved to settings.json).</summary>
     [ObservableProperty] public partial OptionsViewModel? SettingsEditor { get; private set; }
     [ObservableProperty] public partial string SettingsMessage { get; private set; }
+
+    /// <summary>Version and third-party licenses, shown on the settings screen.</summary>
+    public AboutViewModel About { get; }
 
     // --- running / done ---
     public ObservableCollection<JobItemViewModel> Jobs { get; } = [];

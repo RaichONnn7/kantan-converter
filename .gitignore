@@ -6,3 +6,5 @@ TestResults/
 
 # ffmpeg.exe is placed by hand (see CLAUDE.md)
 tools/ffmpeg/
+
+artifacts/

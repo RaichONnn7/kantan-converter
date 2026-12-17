@@ -264,7 +264,35 @@
                 <TextBlock Text="{loc:Str Settings_Subtitle}" Style="{StaticResource Subtle}" Margin="0,2,0,10" TextWrapping="Wrap" />
             </StackPanel>
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <views:OptionsView DataContext="{Binding SettingsEditor}" />
+                <StackPanel>
+                    <views:OptionsView DataContext="{Binding SettingsEditor}" />
+                    <!-- about: version and third-party licenses (licenses\ next to the exe) -->
+                    <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                            CornerRadius="10" Padding="14,10" Margin="0,4,12,12" HorizontalAlignment="Left" Width="612"
+                            DataContext="{Binding About}">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Str About_Title}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding VersionText}" Style="{StaticResource Subtle}" Margin="0,2,0,8" />
+                            <TextBlock Text="{loc:Str About_Licenses}" Margin="0,0,0,6" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{x:Static vm:AboutViewModel.Components}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:ThirdPartyComponent}">
+                                        <DockPanel Margin="0,2">
+                                            <Button DockPanel.Dock="Right" Content="{loc:Str About_ShowLicense}" MinHeight="30" MinWidth="0"
+                                                    FontSize="13" Padding="12,0"
+                                                    Command="{Binding DataContext.ShowLicenseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}" />
+                                            <TextBlock VerticalAlignment="Center">
+                                                <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                                <Run Text="{Binding License, Mode=OneWay}" Foreground="{StaticResource SubtleTextBrush}" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </ScrollViewer>
             <Border Grid.Row="2" Background="{StaticResource CardBrush}" CornerRadius="12" Padding="16,12" Margin="0,12,0,0">
                 <DockPanel>

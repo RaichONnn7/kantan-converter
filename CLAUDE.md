@@ -24,7 +24,9 @@
 - src/KantanConverter.App/ … WPF の画面（MVVM）
 - tests/KantanConverter.Tests/ … Core のテスト
 - tools/ffmpeg/ … ffmpeg.exe（git の管理対象外）
-- licenses/ … サードパーティのライセンス文
+- licenses/ … サードパーティのライセンス文（ビルド時に exe の横の licenses\ にコピーし、設定画面から表示）
+- installer/ … Inno Setup のスクリプト（KantanConverter.iss）
+- artifacts/ … publish とインストーラーの出力（git の管理対象外）
 
 ## 設計の要点
 - 各変換は IConverter を実装する（入力の種類・出力形式・オプション・出力方式 Combine/Individual・処理の種類 Cpu/FFmpeg）
@@ -73,6 +75,11 @@
 - 各段階では、実装の前に計画を示し、了承を得てから実装する
 - 段階の終わりに dotnet build と dotnet test が通ることを確認し、短く報告する
 - 決めごとを変えたいときは、勝手に変えずに相談する
+
+## 配布物の作り方
+- dotnet publish src\KantanConverter.App -p:PublishProfile=win-x64 → artifacts\publish\win-x64（自己完結型・フォルダ形式・ReadyToRun、ffmpeg と licenses を含む）
+- iscc installer\KantanConverter.iss → artifacts\installer\KantanConverter-Setup-<版>.exe（ユーザー単位のインストール、管理者権限不要）
+- コード署名はしていない（SmartScreen の警告が出る）
 
 ## 段階
 1. Core の土台：ソリューション作成、形式判定、IConverter/Registry、出力ファイル名の決定、Magick.NET による画像変換、各テスト
