@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds a small LGPL ffmpeg.exe for KantanConverter (Windows x64), cross-compiled on Ubuntu with mingw-w64.
-# Run by .github/workflows/ffmpeg.yml. Output: out/ffmpeg.exe, out/BUILDINFO.txt, out/LICENSE.txt
+# Run by .github/workflows/ffmpeg.yml. Output: out/ffmpeg.exe, out/BUILDINFO.txt, out/*LICENSE.txt
 #
 # What the app needs from ffmpeg:
 #   read:  any audio / video (all built-in decoders and demuxers, plus dav1d for AV1)
@@ -72,6 +72,10 @@ CONFIGURE=(
 make -j"$JOBS"
 $HOST-strip -o "$OUT/ffmpeg.exe" ffmpeg.exe
 cp COPYING.LGPLv3 "$OUT/LICENSE.txt"
+# licenses of the libraries linked into ffmpeg.exe
+cp "$SRC/lame-$LAME_VERSION/COPYING" "$OUT/LAME-LICENSE.txt"
+cp "$SRC/dav1d/COPYING" "$OUT/dav1d-LICENSE.txt"
+cp "$SRC/zlib/LICENSE" "$OUT/zlib-LICENSE.txt"
 
 # the app refuses GPL / nonfree builds: make sure this one says so
 grep -q -- '--enable-gpl\|--enable-nonfree' <<<"$(grep FFMPEG_CONFIGURATION config.h)" && { echo "GPL/nonfree in build!"; exit 1; }

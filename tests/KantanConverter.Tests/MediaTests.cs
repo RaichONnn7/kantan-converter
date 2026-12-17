@@ -25,29 +25,37 @@ public static class FFmpegSamples
         return null;
     }
 
-    /// <summary>Makes a sample with ffmpeg's built-in sources, e.g. ["-f","lavfi","-i","sine=duration=1","-c:a","pcm_s16le"].</summary>
-    public static string Create(TempDir dir, string name, params string[] args)
+    // Fixed samples in tests/samples/media (see the README there). They are files rather than generated with
+    // ffmpeg's test sources, because the app's ffmpeg build leaves out the lavfi device and the mpeg4 encoder.
+    static readonly string MediaDir = FindMediaDir();
+
+    static string FindMediaDir()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var path = Path.Combine(dir.FullName, "tests", "samples", "media");
+            if (Directory.Exists(path)) return path;
+        }
+        throw new DirectoryNotFoundException("tests/samples/media");
+    }
+
+    /// <summary>Copies the sample <paramref name="sample"/> into <paramref name="dir"/> as <paramref name="name"/>.</summary>
+    static string Copy(TempDir dir, string sample, string name)
     {
         var path = dir.File(name);
-        var info = new ProcessStartInfo(Tool!.Path) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
-        foreach (var a in (string[])["-hide_banner", "-loglevel", "error", "-nostdin", .. args, path]) info.ArgumentList.Add(a);
-        using var p = Process.Start(info)!;
-        var err = p.StandardError.ReadToEnd();
-        p.WaitForExit();
-        Assert.True(p.ExitCode == 0, err);
+        File.Copy(Path.Combine(MediaDir, sample), path);
         return path;
     }
 
-    public static string Video(TempDir dir, string name = "clip.mp4", double seconds = 2, string audio = "aac") => Create(dir, name,
-        "-f", "lavfi", "-i", $"testsrc=size=320x240:rate=10:duration={seconds}",
-        "-f", "lavfi", "-i", $"sine=frequency=440:duration={seconds}",
-        "-c:v", "mpeg4", "-c:a", audio, "-shortest");
+    /// <summary>320x240 mpeg4 video, 2 s, with an aac (or flac, in mkv) 440 Hz tone; long: 60 s, 160x120.</summary>
+    public static string Video(TempDir dir, string name = "clip.mp4", bool long_ = false, string audio = "aac") =>
+        Copy(dir, long_ ? "long.mp4" : audio == "flac" ? "clip-flac.mkv" : "clip.mp4", name);
 
-    public static string SilentVideo(TempDir dir) => Create(dir, "silent.mp4",
-        "-f", "lavfi", "-i", "testsrc=size=160x120:rate=10:duration=1", "-c:v", "mpeg4");
+    /// <summary>160x120 mpeg4 video, 1 s, no audio.</summary>
+    public static string SilentVideo(TempDir dir) => Copy(dir, "silent.mp4", "silent.mp4");
 
-    public static string Wav(TempDir dir) => Create(dir, "tone.wav",
-        "-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-c:a", "pcm_s16le");
+    /// <summary>2 s 440 Hz tone, 16-bit pcm.</summary>
+    public static string Wav(TempDir dir) => Copy(dir, "tone.wav", "tone.wav");
 }
 
 public class FFmpegParsingTests
@@ -380,7 +388,7 @@ public class MediaConverterTests
     {
         SkipWithoutFFmpeg();
         using var dir = new TempDir();
-        var video = FFmpegSamples.Video(dir, "long.mp4", seconds: 60);
+        var video = FFmpegSamples.Video(dir, "long.mp4", long_: true);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
         cts.CancelAfter(TimeSpan.FromMilliseconds(500));
 
