@@ -33,6 +33,9 @@
                                 <TextBlock Text="{Binding SkipText}" FontSize="13" Margin="0,6,0,0"
                                            Style="{StaticResource Subtle}"
                                            Visibility="{Binding SkipText, Converter={StaticResource HasValueVis}}" />
+                                <TextBlock Text="{Binding Note}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap"
+                                           Style="{StaticResource Subtle}"
+                                           Visibility="{Binding Note, Converter={StaticResource HasValueVis}}" />
                                 <TextBlock Text="{Binding UnavailableReason}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap"
                                            Foreground="{StaticResource ErrorBrush}"
                                            Visibility="{Binding UnavailableReason, Converter={StaticResource HasValueVis}}" />

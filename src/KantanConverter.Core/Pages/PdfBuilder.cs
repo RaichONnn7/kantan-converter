@@ -200,13 +200,14 @@ public static class PdfBuilder
         return (density.X * factor, density.Y * factor);
     }
 
-    static PdfDocument OpenPdf(string path)
+    /// <summary>Opens a PDF; password-protected or unreadable files become a localized <see cref="ConversionException"/>.</summary>
+    internal static PdfDocument OpenPdf(string path, PdfDocumentOpenMode mode = PdfDocumentOpenMode.Import)
     {
         var passwordAsked = false;
         try
         {
             // aborting the password prompt makes PdfReader return null instead of throwing
-            return PdfReader.Open(path, PdfDocumentOpenMode.Import, args =>
+            return PdfReader.Open(path, mode, args =>
             {
                 passwordAsked = true;
                 args.Abort = true;

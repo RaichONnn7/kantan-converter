@@ -1,12 +1,8 @@
-using System.Runtime.InteropServices.WindowsRuntime;
 using ImageMagick;
 using KantanConverter.Core.Conversion;
 using KantanConverter.Core.Formats;
+using KantanConverter.Core.Pdf;
 using KantanConverter.Core.Resources;
-using Windows.Data.Pdf;
-using Windows.Graphics.Imaging;
-using Windows.Storage;
-using Windows.Storage.Streams;
 using WinPdfDocument = Windows.Data.Pdf.PdfDocument;
 
 namespace KantanConverter.Core.Pages;
@@ -83,18 +79,7 @@ public sealed class ThumbnailService : IDisposable
         {
             var doc = await OpenPdfAsync(source.Path);
             if (source.PageIndex >= doc.PageCount) throw new ConversionException(Messages.Format("Error_PdfRead", source.FileName));
-            using var page = doc.GetPage((uint)source.PageIndex);
-            using var stream = new InMemoryRandomAccessStream();
-            var options = new PdfPageRenderOptions
-            {
-                DestinationWidth = (uint)width,
-                BitmapEncoderId = BitmapEncoder.PngEncoderId,
-            };
-            await page.RenderToStreamAsync(stream, options).AsTask(ct);
-            var bytes = new byte[stream.Size];
-            stream.Seek(0);
-            await stream.ReadAsync(bytes.AsBuffer(), (uint)bytes.Length, InputStreamOptions.None).AsTask(ct);
-            return bytes;
+            return await WinPdfRenderer.RenderPngAsync(doc, source.PageIndex, (uint)width, ct);
         }
         catch (Exception e) when (e is not (OperationCanceledException or ConversionException))
         {
@@ -113,11 +98,8 @@ public sealed class ThumbnailService : IDisposable
         }
     }
 
-    static async Task<WinPdfDocument> LoadPdfAsync(string path)
-    {
-        var file = await StorageFile.GetFileFromPathAsync(Path.GetFullPath(path));
-        return await WinPdfDocument.LoadFromFileAsync(file);
-    }
+    static Task<WinPdfDocument> LoadPdfAsync(string path) => WinPdfRenderer.LoadAsync(path);
+
 
     static byte[] RenderImage(ImagePageSource source, int width)
     {

@@ -47,6 +47,9 @@ public interface IConverter
     /// </summary>
     string? UnavailableReason => null;
 
+    /// <summary>A short note shown on the card (e.g. "text-only PDFs shrink little"), or null.</summary>
+    string? Note => null;
+
     /// <summary>True if this converter can take a file of this format.</summary>
     bool CanAccept(DetectedFormat format);
 

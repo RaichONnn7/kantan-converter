@@ -60,7 +60,8 @@ public sealed partial class PageEditorViewModel : ObservableObject
         {
             var (pages, errors) = await CreatePagesAsync(files);
             _list.Reset(pages);
-            if (files.Count > 0) FileName = Path.GetFileNameWithoutExtension(files[0].Path);
+            if (files.Count > 0)
+                FileName = PdfComposeConverter.DefaultName(_converter, files[0].Path) ?? Path.GetFileNameWithoutExtension(files[0].Path);
             Notice = string.Join(Environment.NewLine, errors);
         }
         finally

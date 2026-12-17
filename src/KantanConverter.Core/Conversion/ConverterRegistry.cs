@@ -41,6 +41,7 @@ public sealed class ConverterRegistry
         var registry = new ConverterRegistry();
         foreach (var converter in ImageConverter.CreateAll()) registry.Register(converter);
         foreach (var converter in PdfComposeConverter.CreateAll()) registry.Register(converter);
+        foreach (var converter in PdfToolConverter.CreateAll()) registry.Register(converter);
         foreach (var converter in MediaConverter.CreateAll(ffmpeg ?? FFmpegTool.Default)) registry.Register(converter);
         return registry;
     }

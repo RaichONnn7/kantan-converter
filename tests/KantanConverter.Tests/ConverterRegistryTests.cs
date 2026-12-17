@@ -26,7 +26,7 @@ public class ConverterRegistryTests
 
         var ids = Ids(registry.GetFor(new DetectedFormat(FileKind.Pdf, FormatIds.Pdf)));
 
-        Assert.Equal(["pdf-edit"], ids);
+        Assert.Contains("pdf-edit", ids); // full list: PdfToolTests.Pdf_group_offers_the_tools
     }
 
     [Fact]

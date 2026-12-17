@@ -106,4 +106,49 @@
   <data name="Warning_M4aReencoded" xml:space="preserve">
     <value>{0} の音声は AAC ではない（{1}）ため、AAC に変換しました。音質がわずかに変わります。</value>
   </data>
+  <data name="Converter_PdfToImage" xml:space="preserve">
+    <value>{0} 画像にする</value>
+  </data>
+  <data name="Converter_PdfSplit" xml:space="preserve">
+    <value>分割する</value>
+  </data>
+  <data name="Converter_PdfCompress" xml:space="preserve">
+    <value>圧縮する</value>
+  </data>
+  <data name="Note_PdfCompress" xml:space="preserve">
+    <value>写真など画像の多い PDF ほど小さくなります。文字だけの PDF は効果が小さいです。</value>
+  </data>
+  <data name="Converter_PdfPageNumber" xml:space="preserve">
+    <value>ページ番号を付ける</value>
+  </data>
+  <data name="Converter_PdfWatermark" xml:space="preserve">
+    <value>透かしを入れる</value>
+  </data>
+  <data name="Error_PageRange" xml:space="preserve">
+    <value>ページの指定「{0}」が正しくありません。「1-3,5」のように書いてください。</value>
+  </data>
+  <data name="Error_PageOutOfRange" xml:space="preserve">
+    <value>{0} ページ目はありません（全部で {1} ページです）。</value>
+  </data>
+  <data name="Error_PdfRender" xml:space="preserve">
+    <value>{0} の {1} ページ目を画像にできませんでした。</value>
+  </data>
+  <data name="Error_WatermarkEmpty" xml:space="preserve">
+    <value>透かしの文字を入力してください。</value>
+  </data>
+  <data name="Error_NoJapaneseFont" xml:space="preserve">
+    <value>文字を描くための日本語フォント（游ゴシック・メイリオなど）が見つかりません。</value>
+  </data>
+  <data name="Warning_PageTooLarge" xml:space="preserve">
+    <value>{0} の {1} ページ目は大きすぎるため、縮小して画像にしました。</value>
+  </data>
+  <data name="Warning_CompressNoGain" xml:space="preserve">
+    <value>{0} は小さくなりませんでした（文字だけの PDF や、すでに圧縮済みの PDF は効果がありません）。</value>
+  </data>
+  <data name="Note_PdfToImage" xml:space="preserve">
+    <value>1ページが1枚の画像になります。3ページ以上のときは、PDF と同じ名前のフォルダにまとめます。</value>
+  </data>
+  <data name="Note_PdfSplit" xml:space="preserve">
+    <value>1ページずつ別の PDF に分けます。</value>
+  </data>
 </root>

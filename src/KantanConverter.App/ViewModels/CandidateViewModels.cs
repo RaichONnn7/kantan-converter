@@ -25,6 +25,7 @@ public sealed partial class CandidateCardViewModel : ObservableObject
         Description = Strings.Format(IsCombine ? "Desc_Combine" : "Desc_Individual", candidate.ApplicableFiles.Count, outLabel);
         SkipText = BuildSkipText(candidate, groupFiles, outLabel);
         UnavailableReason = converter.UnavailableReason ?? "";
+        Note = converter.Note ?? "";
     }
 
     public Candidate Candidate { get; }
@@ -40,6 +41,9 @@ public sealed partial class CandidateCardViewModel : ObservableObject
     public string UnavailableReason { get; }
 
     public bool IsAvailable => UnavailableReason.Length == 0;
+
+    /// <summary>A short note from the converter (e.g. compression works best on photos), or empty.</summary>
+    public string Note { get; }
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }

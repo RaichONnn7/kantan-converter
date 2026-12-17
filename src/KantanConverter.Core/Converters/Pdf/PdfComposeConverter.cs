@@ -75,11 +75,18 @@ public sealed class PdfComposeConverter : IConverter
             request.PathResolver, request.Inputs[0].Path, ".pdf", request.OutputDirectory,
             (temp, ct) => Task.Run(() => PdfBuilder.Build(pages, temp, options.PageSize, progress, ct), ct),
             cancellationToken,
-            baseName: SanitizeFileName(options.FileName));
+            baseName: SanitizeFileName(options.FileName) ?? DefaultName(converter, request.Inputs[0].Path));
 
         progress?.Report(1);
         return new ConversionResult([output], []);
     }
+
+    /// <summary>
+    /// Default output name (no extension): "name_edit" for PDF merge / page edit, so it shows what was done;
+    /// null (the first input's name) for images → PDF, which already changes the file type.
+    /// </summary>
+    public static string? DefaultName(IConverter converter, string firstInput) =>
+        converter.Id == "pdf-edit" ? Path.GetFileNameWithoutExtension(firstInput) + "_edit" : null;
 
     /// <summary>Removes characters Windows forbids and a trailing ".pdf". Empty → null (use the default).</summary>
     public static string? SanitizeFileName(string? name)

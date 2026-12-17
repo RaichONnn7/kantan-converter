@@ -137,7 +137,7 @@ public class PdfComposeTests
 
         var output = await Run("pdf-edit", [pdf]);
 
-        Assert.Equal(dir.File("a (1).pdf"), output); // never the source name
+        Assert.Equal(dir.File("a_edit.pdf"), output); // shows what was done; never the source name
         Assert.Equal(before, Samples.Hash(pdf.Path));
     }
 
