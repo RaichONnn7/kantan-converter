@@ -160,6 +160,51 @@ public class ImageConverterTests
     }
 
     [Fact]
+    public async Task Cut_off_jpeg_converts_with_a_damage_warning()
+    {
+        using var dir = new TempDir();
+        // big enough that half the file still holds the headers and part of the picture
+        using (var picture = new MagickImage("plasma:", 640, 480))
+            picture.Write(dir.File("whole.jpg"), MagickFormat.Jpeg);
+        var bytes = File.ReadAllBytes(dir.File("whole.jpg"));
+        var cut = dir.File("cut.jpg");
+        File.WriteAllBytes(cut, bytes[..(bytes.Length / 2)]);
+
+        var result = await Run(new ImageConverter(FormatIds.Png), await Samples.InputAsync(cut));
+
+        Assert.Contains("cut.jpg", Assert.Single(result.Warnings));
+        Assert.Contains("途中で切れて", result.Warnings[0]);
+    }
+
+    [Fact]
+    public async Task Read_only_output_folder_says_so()
+    {
+        using var dir = new TempDir();
+        var input = await Samples.InputAsync(Samples.CreateImage(dir, "a.png", MagickFormat.Png));
+        var locked = Directory.CreateDirectory(dir.File("locked"));
+        var security = locked.GetAccessControl();
+        var me = System.Security.Principal.WindowsIdentity.GetCurrent().User!;
+        var deny = new System.Security.AccessControl.FileSystemAccessRule(me,
+            System.Security.AccessControl.FileSystemRights.CreateFiles, System.Security.AccessControl.AccessControlType.Deny);
+        security.AddAccessRule(deny);
+        locked.SetAccessControl(security);
+        try
+        {
+            var converter = new ImageConverter(FormatIds.Jpeg);
+            var e = await Assert.ThrowsAsync<ConversionException>(() => converter.ConvertAsync(
+                new ConversionRequest([input], locked.FullName, converter.CreateDefaultOptions(), new OutputPathResolver()),
+                null, Ct));
+            Assert.Contains("権限がありません", e.Message);
+            Assert.Empty(locked.GetFiles("*", SearchOption.AllDirectories));
+        }
+        finally
+        {
+            security.RemoveAccessRule(deny);
+            locked.SetAccessControl(security);
+        }
+    }
+
+    [Fact]
     public async Task Corrupt_file_gives_japanese_error_and_leaves_nothing()
     {
         using var dir = new TempDir();

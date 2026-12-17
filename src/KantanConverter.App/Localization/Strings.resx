@@ -64,6 +64,7 @@
   <data name="Job_Output" xml:space="preserve"><value>→ {0}</value></data>
 
   <data name="Done_Title" xml:space="preserve"><value>変換が終わりました</value></data>
+  <data name="Done_TitleCancelled" xml:space="preserve"><value>変換を中止しました</value></data>
   <data name="Done_Counts" xml:space="preserve"><value>成功 {0} 件　／　失敗 {1} 件</value></data>
   <data name="Done_CountsCancelled" xml:space="preserve"><value>成功 {0} 件　／　失敗 {1} 件　／　中止 {2} 件</value></data>
   <data name="Done_Failures" xml:space="preserve"><value>うまくいかなかったファイル</value></data>
@@ -135,4 +136,5 @@
   <data name="About_Licenses" xml:space="preserve"><value>このアプリは次のソフトウェアを使っています。ライセンスの全文はインストール先の licenses フォルダにもあります。</value></data>
   <data name="About_ShowLicense" xml:space="preserve"><value>ライセンスを見る</value></data>
   <data name="About_LicenseMissing" xml:space="preserve"><value>ライセンスのファイルが見つかりません: {0}</value></data>
+  <data name="Close_WhileRunning" xml:space="preserve"><value>変換の途中です。中止して閉じますか？（途中まで作ったファイルは削除します）</value></data>
 </root>

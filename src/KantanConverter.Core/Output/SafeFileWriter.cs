@@ -22,6 +22,9 @@ public static class SafeFileWriter
         var tempPath = Path.Combine(Path.GetDirectoryName(finalPath)!, $".kantan-{Guid.NewGuid():N}.tmp");
         try
         {
+            // check the folder is writable first: converters (ImageMagick, ffmpeg) report a denied write
+            // only as their own generic error, which would hide the real reason from the user
+            using (File.Create(tempPath, 1, FileOptions.DeleteOnClose)) { }
             await write(tempPath, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             try

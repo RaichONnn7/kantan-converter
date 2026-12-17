@@ -106,7 +106,12 @@ public sealed class ImageConverter : IConverter
                 settings.FrameIndex = 0;
                 settings.FrameCount = 1;
             }
-            var image = new MagickImage(input.Path, settings);
+            var image = new MagickImage();
+            // a cut-off or damaged file still decodes (missing part filled in), with only a warning: pass it on
+            var damaged = false;
+            image.Warning += (_, e) => damaged |= e.Exception is MagickCorruptImageWarningException;
+            image.Read(input.Path, settings);
+            if (damaged) warnings.Add(Messages.Format("Warning_ImageDamaged", fileName));
             image.AutoOrient(); // apply EXIF rotation (phone photos), then the tag is reset
             return image;
         }

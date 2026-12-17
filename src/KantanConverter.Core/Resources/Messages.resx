@@ -59,7 +59,7 @@
     <value>ファイルを保存できませんでした: {0}（{1}）</value>
   </data>
   <data name="Error_Access" xml:space="preserve">
-    <value>このフォルダに保存する権限がありません: {0}</value>
+    <value>このフォルダに保存する権限がありません: {0}　「選んだフォルダ」で別の保存先を選んでください。</value>
   </data>
   <data name="Error_NameConflict" xml:space="preserve">
     <value>保存中に同じ名前のファイルが作られたため、保存できませんでした: {0}</value>
@@ -159,5 +159,8 @@
   </data>
   <data name="Error_SettingsSave" xml:space="preserve">
     <value>設定を保存できませんでした: {0}</value>
+  </data>
+  <data name="Warning_ImageDamaged" xml:space="preserve">
+    <value>{0} は壊れているか、途中で切れている可能性があります。変換した画像を確認してください。</value>
   </data>
 </root>

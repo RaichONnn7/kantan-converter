@@ -19,6 +19,23 @@ public partial class MainWindow : Window
         // check ffmpeg.exe in the background now, so showing the first cards does not wait for it
         _ = Task.Run(() => FFmpegTool.Default.Status);
         Loaded += OnLoaded;
+        Closing += OnClosing;
+    }
+
+    bool _closeConfirmed;
+
+    // Closing mid-batch: ask, then stop the jobs and let them delete their partial files (and end ffmpeg) before closing.
+    async void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (_closeConfirmed || !_vm.IsRunning) return;
+        e.Cancel = true;
+        var answer = MessageBox.Show(this, Localization.Strings.Get("Close_WhileRunning"), Title,
+            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+        if (answer != MessageBoxResult.Yes) return;
+        IsEnabled = false;
+        await _vm.StopAndWaitAsync();
+        _closeConfirmed = true;
+        Close();
     }
 
     // Files passed on the command line (dropped onto the exe, "Send to", "Open with") start like a drop.

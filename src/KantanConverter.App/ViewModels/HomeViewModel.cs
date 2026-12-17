@@ -37,6 +37,7 @@ public sealed partial class HomeViewModel : ObservableObject
     readonly List<string> _droppedPaths = [];
     CancellationTokenSource? _collectCts;
     CancellationTokenSource? _runCts;
+    Task? _runTask;
 
     public HomeViewModel(ConverterRegistry registry, SettingsStore store, Action<string, string> showText)
     {
@@ -52,6 +53,7 @@ public sealed partial class HomeViewModel : ObservableObject
         FileSummary = "";
         ProgressText = "";
         ResultText = "";
+        DoneTitle = "";
     }
 
     [ObservableProperty]
@@ -101,6 +103,9 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty] public partial double OverallProgress { get; private set; }
     [ObservableProperty] public partial string ProgressText { get; private set; }
     [ObservableProperty] public partial string ResultText { get; private set; }
+
+    /// <summary>"Finished", or "Stopped" when the user cancelled.</summary>
+    [ObservableProperty] public partial string DoneTitle { get; private set; }
     public ObservableCollection<JobItemViewModel> Failures { get; } = [];
     [ObservableProperty] public partial bool HasFailures { get; private set; }
 
@@ -295,14 +300,18 @@ public sealed partial class HomeViewModel : ObservableObject
         State = HomeState.Running;
 
         using var cts = _runCts = new CancellationTokenSource();
-        var summary = await new BatchRunner().RunAsync(jobs, cts.Token);
+        var run = new BatchRunner().RunAsync(jobs, cts.Token);
+        _runTask = run;
+        var summary = await run;
         _runCts = null;
+        _runTask = null;
 
         // job events are dispatched; let pending row updates land before summarizing
         await Application.Current.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
         UpdateOverall();
         foreach (var item in Jobs.Where(j => j.Job.Status == JobStatus.Failed)) Failures.Add(item);
         HasFailures = Failures.Count > 0;
+        DoneTitle = Strings.Get(summary.Cancelled > 0 ? "Done_TitleCancelled" : "Done_Title");
         ResultText = summary.Cancelled > 0
             ? Strings.Format("Done_CountsCancelled", summary.Succeeded, summary.Failed, summary.Cancelled)
             : Strings.Format("Done_Counts", summary.Succeeded, summary.Failed);
@@ -318,6 +327,18 @@ public sealed partial class HomeViewModel : ObservableObject
 
     [RelayCommand]
     void CancelAll() => _runCts?.Cancel();
+
+    /// <summary>True while a batch is converting (closing the window then needs a confirmation).</summary>
+    public bool IsRunning => _runTask is { IsCompleted: false };
+
+    /// <summary>Cancels the batch and waits until every job has stopped and cleaned up its partial output.</summary>
+    public async Task StopAndWaitAsync()
+    {
+        if (_runTask is not { } run) return;
+        _runCts?.Cancel();
+        try { await run; }
+        catch (OperationCanceledException) { }
+    }
 
     [RelayCommand]
     void OpenOutput()

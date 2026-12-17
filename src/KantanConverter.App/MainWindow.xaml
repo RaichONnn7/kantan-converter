@@ -88,6 +88,9 @@
                                Foreground="{StaticResource SubtleTextBrush}" VerticalAlignment="Top" />
                     <StackPanel Grid.Column="1" Margin="0,0,12,0">
                         <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding OutputText}" FontSize="13" Foreground="{StaticResource SubtleTextBrush}"
+                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding OutputText, Converter={StaticResource HasValueVis}}" />
                         <TextBlock x:Name="MessageText" Text="{Binding Message}" FontSize="13" Style="{StaticResource Subtle}"
                                    Visibility="{Binding Message, Converter={StaticResource HasValueVis}}" />
                     </StackPanel>
@@ -321,7 +324,7 @@
                 <Grid>
                     <TextBlock Text="{loc:Str Running_Title}" FontSize="20" FontWeight="SemiBold"
                                Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Running}" />
-                    <TextBlock Text="{loc:Str Done_Title}" FontSize="20" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding DoneTitle}" FontSize="20" FontWeight="SemiBold"
                                Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Done}" />
                     <TextBlock Text="{Binding ProgressText}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                Style="{StaticResource Subtle}" />

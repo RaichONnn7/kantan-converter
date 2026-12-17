@@ -14,9 +14,18 @@ public sealed class OutputSet
     public void Add(string path) => _files.Add(path);
 
     /// <summary>Creates <paramref name="path"/> and remembers it for cleanup.</summary>
+    /// <exception cref="Conversion.ConversionException">The parent folder can't be written.</exception>
     public void CreateFolder(string path)
     {
-        Directory.CreateDirectory(path);
+        try
+        {
+            Directory.CreateDirectory(path);
+        }
+        catch (UnauthorizedAccessException e)
+        {
+            throw new Conversion.ConversionException(
+                Resources.Messages.Format("Error_Access", Path.GetDirectoryName(path) ?? path), e);
+        }
         _createdFolder = path;
     }
 
