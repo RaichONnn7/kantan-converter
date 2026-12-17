@@ -9,11 +9,10 @@ function New-Master {
     $g = [Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'; $g.Clear([Drawing.Color]::Transparent)
 
-    # tile (square with small corners)
-    $r = 56; $m = 24
+    # tile (plain square: the app uses no rounded corners)
+    $r = 0; $m = 24
     $tile = New-Object Drawing.Drawing2D.GraphicsPath
-    $tile.AddArc($m, $m, 2*$r, 2*$r, 180, 90); $tile.AddArc($S-$m-2*$r, $m, 2*$r, 2*$r, 270, 90)
-    $tile.AddArc($S-$m-2*$r, $S-$m-2*$r, 2*$r, 2*$r, 0, 90); $tile.AddArc($m, $S-$m-2*$r, 2*$r, 2*$r, 90, 90); $tile.CloseFigure()
+    $tile.AddRectangle((New-Object Drawing.Rectangle $m, $m, ($S - 2*$m), ($S - 2*$m)))
     $bg = New-Object Drawing.Drawing2D.LinearGradientBrush (New-Object Drawing.Point 0,0), (New-Object Drawing.Point $S,$S), ([Drawing.Color]::FromArgb(255,0x3B,0x82,0xF6)), ([Drawing.Color]::FromArgb(255,0x1D,0x4E,0xD8))
     $g.FillPath($bg, $tile)
 
