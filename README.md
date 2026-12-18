@@ -5,11 +5,15 @@
 
 ## ダウンロード
 
-[Releases](https://github.com/RaichONnn7/kantan-converter/releases) から `KantanConverter_<版>_win-x64.zip` をダウンロードし、
-好きな場所に展開して `KantanConverter.exe` を起動してください。インストールは不要です。
+[Releases](https://github.com/RaichONnn7/kantan-converter/releases) に、インストーラー形式と zip 形式があります。どちらか一方をダウンロードしてください。
+
+- **インストーラー形式**（`KantanConverter-Setup-<版>.exe`、約 23MB）
+  実行するとインストールされ、スタートメニューから起動できます。管理者権限は不要です。
+  このアプリに必要な .NET 10 デスクトップランタイムが入っていない PC では、Microsoft 公式のランタイム（約 60MB）を自動でダウンロードして入れます（このときだけ管理者の確認が出ます）。
+- **zip 形式**（`KantanConverter_<版>_win-x64.zip`、約 90MB）
+  好きな場所に展開して `KantanConverter.exe` を起動するだけで使えます。.NET も含まれているので、ほかに入れるものはありません。
 
 - 対応 OS: Windows 10 (2004 以降) / Windows 11、64 ビット
-- .NET のインストールは不要です（アプリに含まれています）
 - コード署名をしていないため、初回起動時に「Windows によって PC が保護されました」と出ることがあります。
   「詳細情報」→「実行」で起動できます。
 
@@ -45,7 +49,7 @@ dotnet test
 dotnet publish src\KantanConverter.App -p:PublishProfile=win-x64
 ```
 
-Inno Setup 6 があれば、`iscc installer\KantanConverter.iss` でインストーラーも作れます。
+Inno Setup 6 があれば、`tools\make_release.ps1` でインストーラーと zip を両方作れます。
 
 ## 使っているソフトウェア
 

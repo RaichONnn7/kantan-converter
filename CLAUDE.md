@@ -79,8 +79,10 @@
 - 決めごとを変えたいときは、勝手に変えずに相談する
 
 ## 配布物の作り方
-- dotnet publish src\KantanConverter.App -p:PublishProfile=win-x64 → artifacts\publish\win-x64（自己完結型・フォルダ形式・ReadyToRun、ffmpeg と licenses を含む）
-- iscc installer\KantanConverter.iss → artifacts\installer\KantanConverter-Setup-<版>.exe（ユーザー単位のインストール、管理者権限不要）
+- 配布はインストーラー形式と zip 形式の2つ。tools\make_release.ps1 で両方を artifacts\ に作る
+- インストーラー：.NET を同梱しない（PublishProfile=win-x64-fd）。.NET 10 デスクトップランタイムが無い PC にだけ、Microsoft 公式のランタイムをダウンロードして入れる（その時だけ管理者の確認が出る）。アプリはユーザー単位で管理者権限不要（installer\KantanConverter.iss、Inno Setup 6）
+- zip：.NET を同梱する自己完結型（PublishProfile=win-x64）。展開するだけで動く
+- どちらもフォルダ形式・ReadyToRun、ffmpeg と licenses を含む
 - コード署名はしていない（SmartScreen の警告が出る）
 
 ## 段階
@@ -89,4 +91,4 @@
 3. ページ編成画面：画像→PDF、PDF の結合、回転・並べ替え・削除、プレビュー
 4. FFmpeg 連携：mp3 / m4a / GIF / 音声の相互変換
 5. 残りの機能：PDF の圧縮・ページ番号・透かし・分割、PDF→画像、設定画面
-6. 配布の準備：自己完結型の publish、Inno Setup のインストーラー、ライセンス情報の画面
+6. 配布の準備：インストーラー（.NET は必要な人にだけ入れる）と zip（自己完結型）、ライセンス情報の画面
