@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:KantanConverter.App.Localization"
              xmlns:vm="clr-namespace:KantanConverter.App.ViewModels"
+             xmlns:v="clr-namespace:KantanConverter.App.Views"
              PreviewKeyDown="OnPreviewKeyDown">
     <UserControl.Resources>
         <!-- compact toolbar button: icon + text -->
@@ -184,8 +185,8 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
-                    <Button Content="{loc:Str Editor_Back}" Command="{Binding BackCommand}" Margin="0,0,12,0" />
-                    <Button Content="{loc:Str Editor_Create}" Command="{Binding CreateCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button v:ButtonIcon.Glyph="&#xE72B;" Content="{loc:Str Editor_Back}" Command="{Binding BackCommand}" Margin="0,0,12,0" />
+                    <Button v:ButtonIcon.Glyph="&#xE8A5;" Content="{loc:Str Editor_Create}" Command="{Binding CreateCommand}" Style="{StaticResource PrimaryButton}" />
                 </StackPanel>
             </Grid>
         </Border>

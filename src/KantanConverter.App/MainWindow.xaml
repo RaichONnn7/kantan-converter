@@ -220,7 +220,7 @@
                 <TextBlock Text="{loc:Str Drop_Title}" FontSize="24" FontWeight="SemiBold" Margin="0,16,0,6"
                            HorizontalAlignment="Center" />
                 <TextBlock Text="{loc:Str Drop_Sub}" Style="{StaticResource Subtle}" HorizontalAlignment="Center" />
-                <Button Content="{loc:Str Drop_Pick}" Command="{Binding PickFilesCommand}" Margin="0,24,0,0"
+                <Button views:ButtonIcon.Glyph="&#xE8E5;" Content="{loc:Str Drop_Pick}" Command="{Binding PickFilesCommand}" Margin="0,24,0,0"
                         HorizontalAlignment="Center" />
                 <TextBlock Text="{Binding EmptyNotice}" Foreground="{StaticResource ErrorBrush}" Margin="0,16,0,0"
                            HorizontalAlignment="Center"
@@ -296,13 +296,13 @@
                             <TextBlock Text="{Binding OutputFolder, TargetNullValue={loc:Str Output_NotChosen}}" Margin="10,0"
                                        VerticalAlignment="Center" Style="{StaticResource Subtle}" MaxWidth="320"
                                        TextTrimming="CharacterEllipsis" />
-                            <Button Content="{loc:Str Output_Choose}" Command="{Binding ChooseOutputFolderCommand}"
+                            <Button views:ButtonIcon.Glyph="&#xED25;" Content="{loc:Str Output_Choose}" Command="{Binding ChooseOutputFolderCommand}"
                                     MinHeight="34" MinWidth="0" FontSize="14" Padding="12,0" />
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="{loc:Str StartOver}" Command="{Binding StartOverCommand}" Margin="0,0,12,0" />
-                        <Button Content="{loc:Str Convert}" Command="{Binding RunConversionCommand}"
+                        <Button views:ButtonIcon.Glyph="&#xE72C;" Content="{loc:Str StartOver}" Command="{Binding StartOverCommand}" Margin="0,0,12,0" />
+                        <Button views:ButtonIcon.Glyph="&#xE768;" Content="{loc:Str Convert}" Command="{Binding RunConversionCommand}"
                                 Style="{StaticResource PrimaryButton}" />
                     </StackPanel>
                 </Grid>
@@ -339,7 +339,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:ThirdPartyComponent}">
                                         <DockPanel Margin="0,2">
-                                            <Button DockPanel.Dock="Right" Content="{loc:Str About_ShowLicense}" MinHeight="30" MinWidth="0"
+                                            <Button DockPanel.Dock="Right" views:ButtonIcon.Glyph="&#xE8A5;" Content="{loc:Str About_ShowLicense}" MinHeight="30" MinWidth="0"
                                                     FontSize="13" Padding="12,0"
                                                     Command="{Binding DataContext.ShowLicenseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                     CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}" />
@@ -358,10 +358,10 @@
             <Border Grid.Row="2" Background="{StaticResource CardBrush}" CornerRadius="0" Padding="16,12" Margin="0,12,0,0">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Content="{loc:Str Editor_Back}" Command="{Binding CloseSettingsCommand}" Margin="0,0,12,0" />
-                        <Button Content="{loc:Str Settings_Save}" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" />
+                        <Button views:ButtonIcon.Glyph="&#xE72B;" Content="{loc:Str Editor_Back}" Command="{Binding CloseSettingsCommand}" Margin="0,0,12,0" />
+                        <Button views:ButtonIcon.Glyph="&#xE74E;" Content="{loc:Str Settings_Save}" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" />
                     </StackPanel>
-                    <Button Content="{loc:Str Settings_Reset}" Command="{Binding ResetSettingsCommand}" DockPanel.Dock="Left"
+                    <Button views:ButtonIcon.Glyph="&#xE777;" Content="{loc:Str Settings_Reset}" Command="{Binding ResetSettingsCommand}" DockPanel.Dock="Left"
                             MinHeight="40" MinWidth="0" FontSize="14" Padding="14,0" />
                     <TextBlock Text="{Binding SettingsMessage}" VerticalAlignment="Center" Margin="14,0" TextWrapping="Wrap"
                                Style="{StaticResource Subtle}" />
@@ -433,11 +433,11 @@
             </ListBox>
 
             <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                <Button Content="{loc:Str CancelAll}" Command="{Binding CancelAllCommand}" Style="{StaticResource DangerButton}"
+                <Button views:ButtonIcon.Glyph="&#xE71A;" Content="{loc:Str CancelAll}" Command="{Binding CancelAllCommand}" Style="{StaticResource DangerButton}"
                         Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Running}" />
-                <Button Content="{loc:Str OpenOutput}" Command="{Binding OpenOutputCommand}" Margin="0,0,12,0"
+                <Button views:ButtonIcon.Glyph="&#xED25;" Content="{loc:Str OpenOutput}" Command="{Binding OpenOutputCommand}" Margin="0,0,12,0"
                         Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Done}" />
-                <Button Content="{loc:Str Again}" Command="{Binding StartOverCommand}" Style="{StaticResource PrimaryButton}"
+                <Button views:ButtonIcon.Glyph="&#xE710;" Content="{loc:Str Again}" Command="{Binding StartOverCommand}" Style="{StaticResource PrimaryButton}"
                         Visibility="{Binding State, Converter={StaticResource StateVis}, ConverterParameter=Done}" />
             </StackPanel>
         </Grid>
