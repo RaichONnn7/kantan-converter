@@ -26,7 +26,26 @@ public sealed partial class CandidateCardViewModel : ObservableObject
         SkipText = BuildSkipText(candidate, groupFiles, outLabel);
         UnavailableReason = converter.UnavailableReason ?? "";
         Note = converter.Note ?? "";
+
+        // picture of what happens: the input formats (at most 3; individual: at most 2 pairs) and the output
+        var limit = IsCombine ? 3 : 2;
+        var formats = candidate.ApplicableFiles.Select(f => f.Format.Format).Distinct().ToList();
+        var shown = Enumerable.Range(0, Math.Min(candidate.ApplicableFiles.Count, limit))
+            .Select(i => formats[i % formats.Count]) // one format but several files: repeat it
+            .Select(FileChip.For)
+            .ToList();
+        InputChips = shown;
+        MoreInputs = candidate.ApplicableFiles.Count > shown.Count;
+        OutputChip = FileChip.For(converter.OutputFormat);
     }
+
+    /// <summary>Input files drawn on the card (individual: each gets its own arrow and output).</summary>
+    public IReadOnlyList<FileChip> InputChips { get; }
+
+    /// <summary>More files than drawn: a "…" follows.</summary>
+    public bool MoreInputs { get; }
+
+    public FileChip OutputChip { get; }
 
     public Candidate Candidate { get; }
     public string Title { get; }
@@ -64,6 +83,18 @@ public sealed partial class CandidateCardViewModel : ObservableObject
                 : Strings.Format("Skip_Unsupported", FormatIds.ToLabel(g.Key), outLabel, g.Count()));
         return string.Join(Environment.NewLine, lines);
     }
+}
+
+/// <summary>A small file picture on a card: the format label in the color of its kind.</summary>
+public sealed record FileChip(string Label, string Color)
+{
+    public static FileChip For(string format) => new(FormatIds.ToLabel(format), format switch
+    {
+        FormatIds.Pdf => "#DC2626",
+        FormatIds.Mp4 or FormatIds.Mov or FormatIds.Mkv or FormatIds.WebM or FormatIds.Avi => "#7C3AED",
+        FormatIds.Mp3 or FormatIds.Wav or FormatIds.M4a or FormatIds.Flac or FormatIds.Ogg => "#15803D",
+        _ => "#2563EB", // images
+    });
 }
 
 /// <summary>Dropped files of one kind and their cards.</summary>

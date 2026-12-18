@@ -12,6 +12,20 @@
         AllowDrop="True" DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
 
     <Window.Resources>
+        <!-- a small file picture: the format in the color of its kind (image / PDF / audio / video) -->
+        <DataTemplate x:Key="FileChipTemplate" DataType="{x:Type vm:FileChip}">
+            <Grid Width="34" Height="40">
+                <Path Data="M0.75,0.75 H24 L33.25,10 V39.25 H0.75 Z" Fill="White" Stroke="{Binding Color}" StrokeThickness="1.5" />
+                <Path Data="M24,0.75 V10 H33.25" Stroke="{Binding Color}" StrokeThickness="1.5" />
+                <Border VerticalAlignment="Bottom" Height="15" Margin="0.75,0,0.75,0.75" Background="{Binding Color}">
+                    <TextBlock Text="{Binding Label}" FontSize="9" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+        <Path x:Key="ArrowShape" x:Shared="False" Data="M0,6 H14 M9,1 L14,6 L9,11" StrokeThickness="2"
+              Stroke="{StaticResource SubtleTextBrush}" VerticalAlignment="Center" Margin="5,0" />
+
         <!-- conversion card: a RadioButton so exactly one is chosen -->
         <DataTemplate x:Key="CardTemplate" DataType="{x:Type vm:CandidateCardViewModel}">
             <RadioButton GroupName="cards" IsChecked="{Binding IsSelected}" Margin="0,0,12,12" Cursor="Hand"
@@ -28,6 +42,50 @@
                                     <TextBlock x:Name="BadgeText" Text="{Binding ModeText}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="{StaticResource AccentBrush}" />
                                 </Border>
+                                <!-- what happens, as a picture: individual = each file → its own output; combine = all → one -->
+                                <Grid Margin="0,10,0,0" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Horizontal"
+                                                Visibility="{Binding IsCombine, Converter={StaticResource HasValueVis}, ConverterParameter=invert}">
+                                        <ItemsControl ItemsSource="{Binding InputChips}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource FileChipTemplate}" />
+                                                        <ContentControl Content="{StaticResource ArrowShape}" Focusable="False" />
+                                                        <ContentPresenter Content="{Binding DataContext.OutputChip, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                          ContentTemplate="{StaticResource FileChipTemplate}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="…" FontSize="16" VerticalAlignment="Center" Foreground="{StaticResource SubtleTextBrush}"
+                                                   Visibility="{Binding MoreInputs, Converter={StaticResource HasValueVis}}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal"
+                                                Visibility="{Binding IsCombine, Converter={StaticResource HasValueVis}}">
+                                        <ItemsControl ItemsSource="{Binding InputChips}" ItemTemplate="{StaticResource FileChipTemplate}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemContainerStyle>
+                                                <Style TargetType="ContentPresenter">
+                                                    <Setter Property="Margin" Value="0,0,4,0" />
+                                                </Style>
+                                            </ItemsControl.ItemContainerStyle>
+                                        </ItemsControl>
+                                        <TextBlock Text="…" FontSize="16" VerticalAlignment="Center" Foreground="{StaticResource SubtleTextBrush}"
+                                                   Visibility="{Binding MoreInputs, Converter={StaticResource HasValueVis}}" />
+                                        <ContentControl Content="{StaticResource ArrowShape}" Focusable="False" Margin="4,0" />
+                                        <ContentPresenter Content="{Binding OutputChip}" ContentTemplate="{StaticResource FileChipTemplate}">
+                                            <ContentPresenter.LayoutTransform>
+                                                <ScaleTransform ScaleX="1.25" ScaleY="1.25" />
+                                            </ContentPresenter.LayoutTransform>
+                                        </ContentPresenter>
+                                    </StackPanel>
+                                </Grid>
                                 <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,4" />
                                 <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" />
                                 <TextBlock Text="{Binding SkipText}" FontSize="13" Margin="0,6,0,0"
