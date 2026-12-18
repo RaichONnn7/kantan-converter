@@ -37,7 +37,7 @@ dotnet build
 dotnet test
 ```
 
-動画・音声の変換には FFmpeg の LGPL ビルドが必要です。`tools\ffmpeg\ffmpeg.exe` に置いてください（git には含めていません）。
+動画・音声の変換には FFmpeg の LGPL ビルドが必要です。GitHub Actions の「ffmpeg」ワークフロー（`tools/ffmpeg-build/build.sh`）で、このアプリが使う部品だけを入れた ffmpeg.exe（約23MB）を作れます。成果物 `ffmpeg-win64-lgpl` の中身を `tools\ffmpeg\` に置いてください（git には含めていません）。
 
 配布用のフォルダは次で作れます（`artifacts\publish\win-x64` に出力）。
 
@@ -49,5 +49,5 @@ Inno Setup 6 があれば、`iscc installer\KantanConverter.iss` でインスト
 
 ## 使っているソフトウェア
 
-FFmpeg（LGPL 3.0）、Magick.NET / ImageMagick（Apache 2.0 ほか）、PDFsharp（MIT）、CommunityToolkit.Mvvm（MIT）、.NET（MIT）。
+FFmpeg（LGPL 3.0。LAME・dav1d・zlib を含む）、Magick.NET / ImageMagick（Apache 2.0 ほか）、PDFsharp（MIT）、CommunityToolkit.Mvvm（MIT）、.NET（MIT）。
 ライセンスの全文は [licenses](licenses) フォルダと、アプリの「設定」→「このアプリについて」にあります。

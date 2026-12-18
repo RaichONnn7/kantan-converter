@@ -10,14 +10,15 @@
 - PDF の描画（プレビュー・PDF→画像）: Windows.Data.Pdf（Windows 標準）
 - PDF の操作（結合・分割・回転・削除・ページ番号・透かし・画像→PDF・圧縮）: PDFsharp 6.2.4（MIT）に固定。6.5 以降は AGPL のため上げない
 - 画像の変換（PNG/JPG/WebP/BMP/HEIC）: Magick.NET（Q8, x64）
-- 動画・音声: FFmpeg の LGPL ビルドを tools/ffmpeg/ffmpeg.exe に置き、別プロセスで呼ぶ
+- 動画・音声: FFmpeg の LGPL ビルドを tools/ffmpeg/ffmpeg.exe に置き、別プロセスで呼ぶ。ビルドは使う部品だけに絞ったもの（tools/ffmpeg-build/build.sh を GitHub Actions の ffmpeg ワークフローで実行。FFmpeg + LAME + dav1d + zlib、約23MB）
 - テスト: xUnit
 
 ## ライセンス方針（厳守）
 - GPL / AGPL のライブラリやバイナリは使わない（Ghostscript、MuPDF、GPL 版 FFmpeg、x264 など）
 - NuGet パッケージを追加する前に、ライセンスを報告して了承を得る
 - 同梱するサードパーティのライセンス文は licenses/ にまとめる
-- ffmpeg.exe はユーザーが手動で置く。Claude はダウンロードしない
+- ffmpeg.exe は GitHub Actions の ffmpeg ワークフローの成果物（ffmpeg-win64-lgpl）を tools/ffmpeg/ に置く。それ以外の ffmpeg を Claude が勝手にダウンロードしない
+- 使う ffmpeg の機能（エンコーダー・フィルターなど）を増やすときは build.sh の configure も直し、ワークフローを回し直す
 
 ## ソリューション構成
 - src/KantanConverter.Core/ … 変換処理・形式判定・ジョブ管理（WPF に依存しない）

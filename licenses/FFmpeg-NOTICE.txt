@@ -5,17 +5,29 @@ This software uses FFmpeg (https://ffmpeg.org/), licensed under the
 GNU Lesser General Public License version 3 (see FFmpeg-LGPL-3.0.txt).
 FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
 
-The bundled ffmpeg.exe is an unmodified LGPL build from the FFmpeg-Builds project:
-  https://github.com/FFmpeg-Builds/FFmpeg-Builds
-  release:  autobuild-2026-12-16-13-58
-  asset:    ffmpeg-n9.1-53-gc00b149001-win64-lgpl-9.1.zip
-  sha256:   c651731d7fc9cb04d51140dad9e2b4c24fbef58d9cfb5bdffba82c61347b5f5a
+The bundled tools\ffmpeg\ffmpeg.exe is built from unmodified sources by the script
+tools/ffmpeg-build/build.sh in https://github.com/RaichONnn7/kantan-converter
+(GitHub Actions workflow "ffmpeg"). It contains only what the app uses and no GPL or nonfree parts.
+Libraries linked into it:
+  LAME 3.100   GNU Library General Public License 2 (LAME-LGPL-2.0.txt)
+  dav1d 1.5.5  BSD 2-Clause (dav1d-BSD-2.txt)
+  zlib 1.3.2   zlib License (zlib-License.txt)
 
-ffmpeg version n9.1-53-gc00b149001-20261216 Copyright (c) 2000-2026 the FFmpeg developers
-configuration: --prefix=/ffbuild/prefix --pkg-config-flags=--static --pkg-config=pkg-config --cross-prefix=x86_64-w64-mingw32- --arch=x86_64 --target-os=mingw32 --enable-version3 --disable-debug --disable-w32threads --enable-pthreads --enable-iconv --enable-zlib --enable-libxml2 --enable-libvmaf --enable-fontconfig --enable-libharfbuzz --enable-libfreetype --enable-libfribidi --enable-lcms2 --enable-vulkan --enable-libdav1d --enable-libvorbis --enable-librav1e --enable-librsvg --disable-libxcb --disable-xlib --disable-libpulse --enable-gmp --enable-lzma --enable-liblcevc-dec --enable-opencl --enable-amf --enable-libaom --disable-avisynth --enable-chromaprint --disable-libdavs2 --disable-libdvdread --disable-libdvdnav --disable-libfdk-aac --enable-ffnvcodec --enable-cuda-llvm --disable-frei0r --enable-libgme --enable-libkvazaar --enable-libaribb24 --enable-libaribcaption --enable-libass --enable-libbluray --enable-libcurl --enable-libjxl --enable-libmp3lame --enable-libopus --enable-libplacebo --enable-librist --enable-libssh --enable-libtheora --enable-libvpx --enable-libwebp --enable-libzmq --enable-lv2 --enable-libvpl --enable-openal --enable-liboapv --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenh264 --enable-libopenjpeg --enable-libopenmpt --disable-librubberband --enable-schannel --enable-sdl2 --enable-libsnappy --enable-libsoxr --enable-libsrt --enable-libsvtav1 --enable-libtwolame --enable-libuavs3d --disable-libdrm --enable-vaapi --enable-vapoursynth --disable-libvidstab --enable-libvvenc --disable-whisper --disable-libx264 --disable-libx265 --disable-libxavs2 --disable-libxvid --enable-libzimg --disable-libzvbi --extra-cflags=-DLIBTWOLAME_STATIC --extra-cxxflags= --extra-libs=-lgomp --extra-ldflags=-pthread --extra-ldexeflags= --cc=x86_64-w64-mingw32-gcc --cxx=x86_64-w64-mingw32-g++ --ar=x86_64-w64-mingw32-gcc-ar --ranlib=x86_64-w64-mingw32-gcc-ranlib --nm=x86_64-w64-mingw32-gcc-nm --extra-version=20261216
-
-Source code:
-  FFmpeg:          https://github.com/FFmpeg/FFmpeg (tag n9.1 and the commit named above)
-  Build scripts:   https://github.com/FFmpeg-Builds/FFmpeg-Builds
 The application runs ffmpeg.exe as a separate program; it is not linked into the application.
 You may replace tools\ffmpeg\ffmpeg.exe with your own build.
+
+----------------------------------------------------------------------
+KantanConverter ffmpeg build
+built:   2026-12-17T05:21Z on GitHub Actions (RaichONnn7/kantan-converter, run 49982030921)
+script:  tools/ffmpeg-build/build.sh
+
+sources:
+  FFmpeg n9.1  https://github.com/FFmpeg/FFmpeg (commit 74e4393595cf2b5857f0da925c4e0dd74ea306e5)
+  LAME 3.100  https://sourceforge.net/projects/lame/  sha256 ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e
+  dav1d 1.5.5  https://code.videolan.org/videolan/dav1d
+  zlib v1.3.2  https://github.com/madler/zlib
+
+configure: --prefix=/home/runner/work/kantan-converter/kantan-converter/prefix/ffmpeg --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- --enable-cross-compile --pkg-config=pkg-config --pkg-config-flags=--static --extra-cflags=-I/home/runner/work/kantan-converter/kantan-converter/prefix/include --extra-ldflags=-L/home/runner/work/kantan-converter/kantan-converter/prefix/lib -static --extra-version=kantan --enable-version3 --enable-static --disable-shared --disable-autodetect --enable-w32threads --disable-debug --disable-doc --disable-ffplay --disable-ffprobe --disable-network --disable-devices --disable-hwaccels --disable-encoders --enable-encoder=libmp3lame,aac,pcm_s16le,gif,h264_mf --disable-muxers --enable-muxer=mp3,ipod,wav,gif,mp4 --disable-filters --enable-filter=fps,scale,split,palettegen,paletteuse,format,aformat,aresample,anull,null,hflip,vflip,transpose,trim,atrim --disable-protocols --enable-protocol=file,pipe --enable-zlib --enable-libmp3lame --enable-libdav1d --enable-mediafoundation
+
+sha256: f5def3943fd636baf4630f5bda637d7b382774d6d8db626ba4cb08222c05d535
+size:   24549888 bytes

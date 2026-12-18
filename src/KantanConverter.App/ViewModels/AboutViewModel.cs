@@ -26,7 +26,8 @@ public sealed partial class AboutViewModel
 
     public static IReadOnlyList<ThirdPartyComponent> Components { get; } =
     [
-        new("FFmpeg", "LGPL 3.0", "FFmpeg-NOTICE.txt", "FFmpeg-LGPL-3.0.txt"),
+        new("FFmpeg（LAME・dav1d・zlib を含む）", "LGPL 3.0 ほか", "FFmpeg-NOTICE.txt", "FFmpeg-LGPL-3.0.txt",
+            "LAME-LGPL-2.0.txt", "dav1d-BSD-2.txt", "zlib-License.txt"),
         new("Magick.NET / ImageMagick", "Apache 2.0 / ImageMagick License ほか", "Magick.NET-Notice.txt", "Apache-2.0.txt"),
         new("PDFsharp", "MIT", "PDFsharp-MIT.txt"),
         new("CommunityToolkit.Mvvm", "MIT", "CommunityToolkit.Mvvm-License.md", "CommunityToolkit.Mvvm-ThirdPartyNotices.txt"),
