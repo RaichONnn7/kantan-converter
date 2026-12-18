@@ -29,6 +29,8 @@ AppPublisherURL=https://github.com/RaichONnn7/kantan-converter
 VersionInfoVersion={#AppVersion}
 DefaultDirName={autopf}\KantanConverter
 DefaultGroupName={#AppName}
+; always let the user pick the folder, also when updating (default 'auto' skips it then)
+DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
