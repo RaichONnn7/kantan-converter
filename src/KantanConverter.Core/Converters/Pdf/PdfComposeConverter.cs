@@ -11,6 +11,13 @@ public sealed record PdfBuildOptions : ConverterOptions
 {
     public PdfPageSize PageSize { get; init; } = PdfPageSize.Original;
 
+    /// <summary>Images on one page (1, 2, 4, 6 or 9). More than 1: A4 in <see cref="Orientation"/>.</summary>
+    public int ImagesPerPage { get; init; } = 1;
+
+    public PdfOrientation Orientation { get; init; } = PdfOrientation.Portrait;
+
+    public PdfLayout Layout => new(PageSize, ImagesPerPage, Orientation);
+
     /// <summary>Pages as arranged in the page editor. Null: every page of the inputs, in order.</summary>
     public IReadOnlyList<PageItem>? Pages { get; init; }
 
@@ -73,7 +80,7 @@ public sealed class PdfComposeConverter : IConverter
 
         var output = await SafeFileWriter.WriteAsync(
             request.PathResolver, request.Inputs[0].Path, ".pdf", request.OutputDirectory,
-            (temp, ct) => Task.Run(() => PdfBuilder.Build(pages, temp, options.PageSize, progress, ct), ct),
+            (temp, ct) => Task.Run(() => PdfBuilder.Build(pages, temp, options.Layout, progress, ct), ct),
             cancellationToken,
             baseName: SanitizeFileName(options.FileName) ?? DefaultName(converter, request.Inputs[0].Path));
 

@@ -225,6 +225,8 @@ public sealed partial class HomeViewModel : ObservableObject
         Editor = new PageEditorViewModel(candidate.Converter, _thumbnails, CreateFromEditorAsync, CloseEditor)
         {
             UseA4 = _settings.ImagePdfPageSize == PdfPageSize.A4,
+            ImagesPerPage = _settings.ImagesPerPage,
+            Landscape = _settings.ImagePdfOrientation == PdfOrientation.Landscape,
         };
         State = HomeState.Editing;
         await Editor.LoadAsync(candidate.ApplicableFiles);

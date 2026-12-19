@@ -31,6 +31,8 @@ public sealed partial class PageEditorViewModel : ObservableObject
         _create = create;
         _back = back;
         Title = converter.DisplayName;
+        ShowImageLayout = converter.InputKinds.Contains(KantanConverter.Core.Formats.FileKind.Image);
+        ImagesPerPage = 1;
         Pages = [];
         FileName = "";
         Notice = "";
@@ -48,6 +50,23 @@ public sealed partial class PageEditorViewModel : ObservableObject
     [ObservableProperty] public partial string PageCountText { get; private set; }
     [ObservableProperty] public partial string FileName { get; set; }
     [ObservableProperty] public partial bool UseA4 { get; set; }
+
+    /// <summary>Images can be put several to a page (not for PDF-only editing).</summary>
+    public bool ShowImageLayout { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMultiPerPage))]
+    public partial int ImagesPerPage { get; set; }
+
+    [ObservableProperty] public partial bool Landscape { get; set; }
+
+    /// <summary>Several images per page: A4 is fixed and the orientation can be chosen.</summary>
+    public bool IsMultiPerPage => ImagesPerPage > 1;
+
+    PdfLayout Layout => new(UseA4 ? PdfPageSize.A4 : PdfPageSize.Original, ImagesPerPage,
+        Landscape ? PdfOrientation.Landscape : PdfOrientation.Portrait);
+
+    partial void OnImagesPerPageChanged(int value) => UpdatePageCount();
 
     List<Guid> Selected => Pages.Where(p => p.IsSelected).Select(p => p.Id).ToList();
     bool HasSelection => Pages.Any(p => p.IsSelected);
@@ -159,6 +178,8 @@ public sealed partial class PageEditorViewModel : ObservableObject
         {
             Pages = _list.Items,
             PageSize = UseA4 ? PdfPageSize.A4 : PdfPageSize.Original,
+            ImagesPerPage = ShowImageLayout ? ImagesPerPage : 1,
+            Orientation = Layout.Orientation,
             FileName = FileName,
         };
         await _create(_converter, inputs, options);
@@ -215,11 +236,20 @@ public sealed partial class PageEditorViewModel : ObservableObject
 
     void AfterSync(int count)
     {
-        PageCountText = Strings.Format("Editor_PageCount", count);
+        UpdatePageCount();
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
         CreateCommand.NotifyCanExecuteChanged();
         OnSelectionChanged();
+    }
+
+    /// <summary>"3 ページ", or "7 枚 → 2 ページ" when several images share a page.</summary>
+    void UpdatePageCount()
+    {
+        var items = _list.Items;
+        PageCountText = IsMultiPerPage && ShowImageLayout
+            ? Strings.Format("Editor_PageCountLayout", items.Count, Layout.CountPages(items))
+            : Strings.Format("Editor_PageCount", items.Count);
     }
 
     void OnSelectionChanged()

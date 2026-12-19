@@ -11,7 +11,11 @@ using KantanConverter.Core.Settings;
 namespace KantanConverter.App.ViewModels;
 
 /// <summary>A choice in a combo box: what the user reads and the value it stands for.</summary>
-public sealed record Choice(string Label, object Value);
+public sealed record Choice(string Label, object Value)
+{
+    // the closed combo box shows the item itself, not DisplayMemberPath: let it read the label
+    public override string ToString() => Label;
+}
 
 /// <summary>
 /// Editable options. With a converter: only the sections that converter uses (card options, this run only).
@@ -35,6 +39,7 @@ public sealed partial class OptionsViewModel : ObservableObject
         ShowMp4 = all || recipe is MediaRecipe.GifToMp4;
         // the page editor has its own page-size choice; only the one-image-per-PDF card needs it here
         ShowPageSize = all || options is PdfBuildOptions && converter is not IPageListConverter;
+        ShowImageLayout = all; // the page editor has its own choice
         ShowDpi = all || options is PdfToImageOptions;
         ShowPdfJpegQuality = all || options is PdfToImageOptions && output == FormatIds.Jpeg;
         ShowSplit = all || options is PdfSplitOptions;
@@ -42,7 +47,7 @@ public sealed partial class OptionsViewModel : ObservableObject
         ShowPageNumber = all || options is PageNumberOptions;
         ShowWatermark = all || options is WatermarkOptions;
         HasAny = ShowJpegQuality || ShowWebPQuality || ShowMp3 || ShowAac || ShowGif || ShowMp4 || ShowPageSize
-            || ShowDpi || ShowSplit || ShowCompress || ShowPageNumber || ShowWatermark;
+            || ShowImageLayout || ShowDpi || ShowSplit || ShowCompress || ShowPageNumber || ShowWatermark;
     }
 
     // ---- which sections are shown ----
@@ -53,6 +58,7 @@ public sealed partial class OptionsViewModel : ObservableObject
     public bool ShowGif { get; }
     public bool ShowMp4 { get; }
     public bool ShowPageSize { get; }
+    public bool ShowImageLayout { get; }
     public bool ShowDpi { get; }
     public bool ShowPdfJpegQuality { get; }
     public bool ShowSplit { get; }
@@ -67,6 +73,10 @@ public sealed partial class OptionsViewModel : ObservableObject
     public static IReadOnlyList<int> GifFpsChoices { get; } = [5, 10, 15, 20];
     public static IReadOnlyList<int> Mp4Bitrates { get; } = [1000, 2000, 4000, 8000];
     public static IReadOnlyList<int> DpiChoices { get; } = [72, 96, 150, 200, 300, 600];
+
+    /// <summary>Images on one page ("1 枚", "2 枚"…).</summary>
+    public static IReadOnlyList<Choice> ImagesPerPageChoices { get; } =
+        PdfLayout.ImagesPerPageChoices.Select(n => new Choice(Strings.Format("Editor_PerPageItem", n), n)).ToList();
 
     public static IReadOnlyList<Choice> SplitModes { get; } =
     [
@@ -97,6 +107,13 @@ public sealed partial class OptionsViewModel : ObservableObject
     [ObservableProperty] public partial int GifFps { get; set; }
     [ObservableProperty] public partial int Mp4Bitrate { get; set; }
     [ObservableProperty] public partial bool UseA4 { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMultiPerPage))]
+    public partial int ImagesPerPage { get; set; }
+
+    [ObservableProperty] public partial bool Landscape { get; set; }
+    public bool IsMultiPerPage => ImagesPerPage > 1;
     [ObservableProperty] public partial int Dpi { get; set; }
     [ObservableProperty] public partial int PdfJpegQuality { get; set; }
 
@@ -130,6 +147,8 @@ public sealed partial class OptionsViewModel : ObservableObject
         GifFps = settings.Media.GifFps;
         Mp4Bitrate = settings.Media.Mp4BitrateKbps;
         UseA4 = settings.ImagePdfPageSize == PdfPageSize.A4;
+        ImagesPerPage = settings.ImagesPerPage;
+        Landscape = settings.ImagePdfOrientation == PdfOrientation.Landscape;
         Dpi = settings.PdfToImage.Dpi;
         PdfJpegQuality = settings.PdfToImage.JpegQuality;
         SplitMode = settings.Split.Mode;
@@ -165,6 +184,8 @@ public sealed partial class OptionsViewModel : ObservableObject
             Mp4BitrateKbps = Mp4Bitrate,
         },
         ImagePdfPageSize = UseA4 ? PdfPageSize.A4 : PdfPageSize.Original,
+        ImagesPerPage = ImagesPerPage,
+        ImagePdfOrientation = Landscape ? PdfOrientation.Landscape : PdfOrientation.Portrait,
         PdfToImage = _base.PdfToImage with { Dpi = Dpi, JpegQuality = PdfJpegQuality },
         Split = _base.Split with { Mode = SplitMode, Ranges = SplitRanges ?? "", PagesPerFile = PagesPerFile },
         Compress = _base.Compress with { Level = CompressStrong ? PdfCompressLevel.Strong : PdfCompressLevel.Standard },

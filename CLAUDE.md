@@ -50,7 +50,7 @@
 - 設定は %AppData%\KantanConverter\settings.json に保存する
 
 ## 対応する変換
-- 画像: PNG/JPG/WebP/BMP の相互変換、HEIC→JPG/PNG、GIF→PNG/JPG/WebP/BMP（アニメーション GIF は1コマ目のみ。その旨を表示）、PDF 化（まとめる/個別）
+- 画像: PNG/JPG/WebP/BMP の相互変換、HEIC→JPG/PNG、GIF→PNG/JPG/WebP/BMP（アニメーション GIF は1コマ目のみ。その旨を表示）、PDF 化（まとめる/個別。まとめるときは 1ページに 1・2・4・6・9 枚を並べられる。2枚以上は A4 の縦か横で、PDF のページが挟まったら次の画像は新しいページから）
 - PDF: 画像化、結合、分割、ページ削除、回転、並べ替え、圧縮、ページ番号、透かし
 - 動画: mp3、m4a（再エンコードなし）、GIF
 - アニメーション GIF→MP4（段階4。x264 は GPL のため使わない。LGPL ビルドで使える H.264 エンコーダー（h264_mf など）を段階4で確認する）

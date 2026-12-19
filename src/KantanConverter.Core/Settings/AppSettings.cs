@@ -18,6 +18,12 @@ public sealed record AppSettings
     /// <summary>Page size for images → PDF (the page editor and the single-image PDF card).</summary>
     public PdfPageSize ImagePdfPageSize { get; init; } = PdfPageSize.Original;
 
+    /// <summary>Images on one page when images are combined into one PDF (1, 2, 4, 6 or 9).</summary>
+    public int ImagesPerPage { get; init; } = 1;
+
+    /// <summary>A4 orientation when <see cref="ImagesPerPage"/> is more than 1.</summary>
+    public PdfOrientation ImagePdfOrientation { get; init; } = PdfOrientation.Portrait;
+
     public PdfToImageOptions PdfToImage { get; init; } = new();
     public PdfSplitOptions Split { get; init; } = new();
     public PdfCompressOptions Compress { get; init; } = new();
@@ -29,7 +35,8 @@ public sealed record AppSettings
     {
         ImageConvertOptions => Image,
         MediaOptions => Media,
-        PdfBuildOptions b => b with { PageSize = ImagePdfPageSize },
+        PdfBuildOptions b when converter is IPageListConverter => b with { PageSize = ImagePdfPageSize, ImagesPerPage = ImagesPerPage, Orientation = ImagePdfOrientation },
+        PdfBuildOptions b => b with { PageSize = ImagePdfPageSize }, // one image per file: one per page
         PdfToImageOptions => PdfToImage,
         PdfSplitOptions => Split,
         PdfCompressOptions => Compress,
@@ -55,6 +62,8 @@ public sealed record AppSettings
             Mp4BitrateKbps = Math.Clamp(Media?.Mp4BitrateKbps ?? 2000, 100, 20000),
         },
         ImagePdfPageSize = Enum.IsDefined(ImagePdfPageSize) ? ImagePdfPageSize : PdfPageSize.Original,
+        ImagesPerPage = PdfLayout.NormalizeImagesPerPage(ImagesPerPage),
+        ImagePdfOrientation = Enum.IsDefined(ImagePdfOrientation) ? ImagePdfOrientation : PdfOrientation.Portrait,
         PdfToImage = (PdfToImage ?? new()) with
         {
             Dpi = Math.Clamp(PdfToImage?.Dpi ?? 150, 30, 1200),

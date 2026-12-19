@@ -110,6 +110,23 @@
                 <RadioButton Content="{loc:Str Editor_SizeA4}" IsChecked="{Binding UseA4}" />
             </StackPanel>
         </Border>
+        <Border Style="{StaticResource OptionBox}" Visibility="{Binding ShowImageLayout, Converter={StaticResource HasValueVis}}">
+            <StackPanel>
+                <TextBlock Text="{loc:Str Opt_ImageLayout}" Style="{StaticResource OptionTitle}" />
+                <DockPanel>
+                    <TextBlock Text="{loc:Str Editor_PerPage}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <ComboBox ItemsSource="{x:Static vm:OptionsViewModel.ImagesPerPageChoices}" DisplayMemberPath="Label"
+                              SelectedValuePath="Value" SelectedValue="{Binding ImagesPerPage}"
+                              AutomationProperties.Name="{loc:Str Editor_PerPage}" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0" IsEnabled="{Binding IsMultiPerPage}">
+                    <RadioButton Content="{loc:Str Editor_Portrait}" GroupName="optorient" Margin="0,2,16,2"
+                                 IsChecked="{Binding Landscape, Converter={StaticResource Not}}" />
+                    <RadioButton Content="{loc:Str Editor_Landscape}" GroupName="optorient" IsChecked="{Binding Landscape}" />
+                </StackPanel>
+                <TextBlock Text="{loc:Str Editor_PerPageNote}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
 
         <!-- PDF → image -->
         <Border Style="{StaticResource OptionBox}" Visibility="{Binding ShowDpi, Converter={StaticResource HasValueVis}}">

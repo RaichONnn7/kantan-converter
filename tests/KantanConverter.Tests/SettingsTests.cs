@@ -111,6 +111,18 @@ public class SettingsTests
     }
 
     [Fact]
+    public void Images_per_page_applies_only_when_images_are_combined()
+    {
+        var settings = new AppSettings { ImagesPerPage = 4, ImagePdfOrientation = PdfOrientation.Landscape };
+        var registry = ConverterRegistry.CreateDefault();
+        PdfBuildOptions Get(string id) => Assert.IsType<PdfBuildOptions>(settings.OptionsFor(registry.All.Single(c => c.Id == id)));
+
+        Assert.Equal((4, PdfOrientation.Landscape), (Get("images-to-pdf").ImagesPerPage, Get("images-to-pdf").Orientation));
+        Assert.Equal(1, Get("image-to-pdf").ImagesPerPage); // one image per file: one per page
+        Assert.Equal(1, (settings with { ImagesPerPage = 5 }).Normalize().ImagesPerPage);
+    }
+
+    [Fact]
     public void Default_path_is_under_appdata()
     {
         Assert.EndsWith(Path.Combine("KantanConverter", "settings.json"), SettingsStore.DefaultPath);

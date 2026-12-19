@@ -116,6 +116,115 @@ public class PdfComposeTests
         Assert.Equal([48, 300, 301], pages.Select(p => p.Width));
     }
 
+    static async Task<List<InputFile>> Images(TempDir dir, int count)
+    {
+        var inputs = new List<InputFile>();
+        for (var i = 0; i < count; i++)
+        {
+            // different pixels: PDFsharp stores identical images only once
+            var path = dir.File($"img{i}.png");
+            using (var image = new MagickImage(new MagickColor((byte)(40 * i), 100, 200), 64, 48))
+                image.Write(path, MagickFormat.Png);
+            inputs.Add(await Samples.InputAsync(path));
+        }
+        return inputs;
+    }
+
+    [Fact]
+    public async Task Same_size_flat_images_each_keep_their_own_picture()
+    {
+        using var dir = new TempDir();
+        var images = await Images(dir, 3); // same size, one color each: Magick would write palette PNGs
+
+        var output = await Run("images-to-pdf", images);
+
+        using var doc = PdfSharp.Pdf.IO.PdfReader.Open(output, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+        var imageRefs = doc.Pages.Cast<PdfSharp.Pdf.PdfPage>()
+            .Select(p => p.Resources.Elements.GetDictionary("/XObject")!)
+            .Select(x => x.Elements.GetReference(x.Elements.Keys.Single())!.ObjectNumber);
+        Assert.Equal(3, imageRefs.Distinct().Count()); // PDFsharp once merged them into the first one
+    }
+
+    [Fact]
+    public async Task Four_images_per_page_fill_a4_portrait_pages()
+    {
+        using var dir = new TempDir();
+        var images = await Images(dir, 5);
+
+        var pages = PdfSamples.Read(await Run("images-to-pdf", images, new PdfBuildOptions { ImagesPerPage = 4 }));
+
+        Assert.Equal(2, pages.Count);
+        Assert.All(pages, p => { Assert.Equal(595.3, p.Width, 0); Assert.Equal(841.9, p.Height, 0); });
+        Assert.Equal([4, 1], pages.Select(p => p.ImageFilters.Count));
+    }
+
+    [Fact]
+    public async Task Landscape_puts_two_images_on_an_a4_landscape_page()
+    {
+        using var dir = new TempDir();
+        var images = await Images(dir, 2);
+
+        var page = Assert.Single(PdfSamples.Read(await Run("images-to-pdf", images,
+            new PdfBuildOptions { ImagesPerPage = 2, Orientation = PdfOrientation.Landscape })));
+
+        Assert.Equal(841.9, page.Width, 0);
+        Assert.Equal(595.3, page.Height, 0);
+        Assert.Equal(2, page.ImageFilters.Count);
+    }
+
+    [Fact]
+    public async Task A_pdf_page_ends_a_run_of_images()
+    {
+        using var dir = new TempDir();
+        var images = await Images(dir, 3);
+        var pdf = await Samples.InputAsync(PdfSamples.Create(dir, "b.pdf", pages: 2, firstWidth: 300));
+        var list = new PageList();
+        list.Reset(await PageFactory.CreateAsync([images[0], images[1], pdf, images[2]], Ct));
+        var options = new PdfBuildOptions { Pages = list.Items, ImagesPerPage = 4 };
+
+        var pages = PdfSamples.Read(await Run("all-to-pdf", [images[0], images[1], pdf, images[2]], options));
+
+        Assert.Equal([595.3, 300, 301, 595.3], pages.Select(p => p.Width));
+        Assert.Equal([2, 0, 0, 1], pages.Select(p => p.ImageFilters.Count));
+        Assert.Equal(4, options.Layout.CountPages(list.Items));
+    }
+
+    [Fact]
+    public async Task Rotation_is_drawn_inside_the_cell_not_on_the_page()
+    {
+        using var dir = new TempDir();
+        var images = await Images(dir, 2);
+        var list = new PageList();
+        list.Reset(await PageFactory.CreateAsync(images, Ct));
+        list.Rotate([list.Items[0].Id], 90);
+
+        var page = Assert.Single(PdfSamples.Read(await Run("images-to-pdf", images,
+            new PdfBuildOptions { Pages = list.Items, ImagesPerPage = 2 })));
+
+        Assert.Equal(0, page.Rotate); // the other image on the page must not turn with it
+    }
+
+    [Theory]
+    [InlineData(2, PdfOrientation.Portrait, 1, 2)]
+    [InlineData(2, PdfOrientation.Landscape, 2, 1)]
+    [InlineData(4, PdfOrientation.Portrait, 2, 2)]
+    [InlineData(6, PdfOrientation.Portrait, 2, 3)]
+    [InlineData(6, PdfOrientation.Landscape, 3, 2)]
+    [InlineData(9, PdfOrientation.Landscape, 3, 3)]
+    public void Grid_follows_the_count_and_orientation(int perPage, PdfOrientation orientation, int columns, int rows)
+    {
+        Assert.Equal((columns, rows), PdfLayout.Grid(perPage, orientation));
+    }
+
+    [Theory]
+    [InlineData(4, 4)]
+    [InlineData(5, 1)]
+    [InlineData(0, 1)]
+    public void Images_per_page_outside_the_choices_becomes_one(int value, int expected)
+    {
+        Assert.Equal(expected, PdfLayout.NormalizeImagesPerPage(value));
+    }
+
     [Fact]
     public async Task Individual_image_to_pdf_makes_one_file_per_image()
     {

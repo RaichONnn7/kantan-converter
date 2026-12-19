@@ -86,6 +86,14 @@
   <data name="Editor_SizeOriginal" xml:space="preserve"><value>画像の大きさのまま</value></data>
   <data name="Editor_SizeA4" xml:space="preserve"><value>A4 に合わせる</value></data>
   <data name="Editor_SizeNote" xml:space="preserve"><value>PDF のページは元の大きさのままです</value></data>
+  <data name="Editor_PerPage" xml:space="preserve"><value>1ページの画像の数</value></data>
+  <data name="Editor_PerPageItem" xml:space="preserve"><value>{0} 枚</value></data>
+  <data name="Editor_Orientation" xml:space="preserve"><value>用紙の向き</value></data>
+  <data name="Editor_Portrait" xml:space="preserve"><value>A4 縦</value></data>
+  <data name="Editor_Landscape" xml:space="preserve"><value>A4 横</value></data>
+  <data name="Editor_PerPageNote" xml:space="preserve"><value>2枚以上のときは A4 に並べます</value></data>
+  <data name="Editor_PageCountLayout" xml:space="preserve"><value>{0} 枚 → {1} ページ</value></data>
+  <data name="Opt_ImageLayout" xml:space="preserve"><value>画像を1つの PDF にまとめるとき</value></data>
   <data name="Editor_FileName" xml:space="preserve"><value>ファイル名</value></data>
   <data name="Editor_Create" xml:space="preserve"><value>PDF を作成</value></data>
   <data name="Editor_Back" xml:space="preserve"><value>戻る</value></data>

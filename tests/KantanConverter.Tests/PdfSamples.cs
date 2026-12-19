@@ -35,15 +35,22 @@ public static class PdfSamples
 
     static IReadOnlyList<string> ImageFilters(PdfPage page)
     {
-        var xobjects = page.Resources.Elements.GetDictionary("/XObject");
-        if (xobjects is null) return [];
         var filters = new List<string>();
+        Collect(page.Resources.Elements.GetDictionary("/XObject"), filters, depth: 0);
+        return filters;
+    }
+
+    static void Collect(PdfDictionary? xobjects, List<string> filters, int depth)
+    {
+        if (xobjects is null || depth > 3) return;
         foreach (var key in xobjects.Elements.Keys)
         {
             if (xobjects.Elements.GetReference(key)?.Value is not PdfDictionary x) continue;
-            // PDFsharp draws images inside a form XObject on some pages: look one level deeper too
-            if (x.Elements.GetName("/Subtype") == "/Image") filters.Add(x.Elements.GetName("/Filter"));
+            var subtype = x.Elements.GetName("/Subtype");
+            if (subtype == "/Image") filters.Add(x.Elements.GetName("/Filter"));
+            // PDFsharp draws images inside a form XObject on some pages: look deeper too
+            else if (subtype == "/Form")
+                Collect(x.Elements.GetDictionary("/Resources")?.Elements.GetDictionary("/XObject"), filters, depth + 1);
         }
-        return filters;
     }
 }

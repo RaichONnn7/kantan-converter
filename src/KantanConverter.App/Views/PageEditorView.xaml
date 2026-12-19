@@ -170,12 +170,29 @@
                                Visibility="{Binding Notice, Converter={StaticResource HasValueVis}}" />
                     <WrapPanel>
                         <TextBlock Text="{loc:Str Editor_PageSize}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <RadioButton Content="{loc:Str Editor_SizeOriginal}" GroupName="pagesize" VerticalContentAlignment="Center"
-                                     IsChecked="{Binding UseA4, Converter={StaticResource Not}}" Margin="0,0,14,0" />
-                        <RadioButton Content="{loc:Str Editor_SizeA4}" GroupName="pagesize" VerticalContentAlignment="Center"
-                                     IsChecked="{Binding UseA4}" />
+                        <!-- several images per page are always on A4: the size choice is off then -->
+                        <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsMultiPerPage, Converter={StaticResource Not}}">
+                            <RadioButton Content="{loc:Str Editor_SizeOriginal}" GroupName="pagesize" VerticalContentAlignment="Center"
+                                         IsChecked="{Binding UseA4, Converter={StaticResource Not}}" Margin="0,0,14,0" />
+                            <RadioButton Content="{loc:Str Editor_SizeA4}" GroupName="pagesize" VerticalContentAlignment="Center"
+                                         IsChecked="{Binding UseA4}" />
+                        </StackPanel>
                         <TextBlock Text="{loc:Str Editor_SizeNote}" Style="{StaticResource Subtle}" FontSize="12" Margin="12,0,0,0"
                                    VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <WrapPanel Margin="0,8,0,0" Visibility="{Binding ShowImageLayout, Converter={StaticResource HasValueVis}}">
+                        <TextBlock Text="{loc:Str Editor_PerPage}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ComboBox ItemsSource="{x:Static vm:OptionsViewModel.ImagesPerPageChoices}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Value" SelectedValue="{Binding ImagesPerPage}" Width="90" MinHeight="30"
+                                  VerticalContentAlignment="Center" AutomationProperties.Name="{loc:Str Editor_PerPage}" />
+                        <StackPanel Orientation="Horizontal" Margin="20,0,0,0"
+                                    Visibility="{Binding IsMultiPerPage, Converter={StaticResource HasValueVis}}">
+                            <TextBlock Text="{loc:Str Editor_Orientation}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <RadioButton Content="{loc:Str Editor_Portrait}" GroupName="orient" VerticalContentAlignment="Center"
+                                         IsChecked="{Binding Landscape, Converter={StaticResource Not}}" Margin="0,0,14,0" />
+                            <RadioButton Content="{loc:Str Editor_Landscape}" GroupName="orient" VerticalContentAlignment="Center"
+                                         IsChecked="{Binding Landscape}" />
+                        </StackPanel>
                     </WrapPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                         <TextBlock Text="{loc:Str Editor_FileName}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
